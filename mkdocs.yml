@@ -1,0 +1,4 @@
+site_name: About
+site_url: https://Engenheiro87.github.io/bad-blood/
+nav:
+  - Home: index.md

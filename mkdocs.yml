@@ -1,6 +1,22 @@
-site_name: About
+site_name: Bad Blood - Documentation
 site_url: https://Engenheiro87.github.io/bad-blood/
 theme:
   name: material
+  pallete:
+    primary: custom
+  font:
+    text: Roboto
+    code: Courier-New
+  
+  features:
+    - navigation.tabs        # Top-level sections appear as tabs at the top
+    - navigation.sections    # Groups sidebar items into bold sections
+    - navigation.indexes     # Lets folders themselves be clickable pages via index.md
+    - content.code.copy      # Adds a copy button to code blocks
+
 nav:
   - Home: index.md
+  - Documents: documents/index.md
+  - Vision: documents/vision.md
+extra_css:
+  - stylesheets/extra.css

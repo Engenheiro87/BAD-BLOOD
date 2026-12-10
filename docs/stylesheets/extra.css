@@ -1,0 +1,14 @@
+:root > * {
+    --bb-black: #0f0f0f;
+    --bb-red: #960b12;
+    --md-primary-fg-color: var(--bb-black);
+}
+
+.md-header,
+.md-footer
+{
+    background-color: var(--bb-black);
+}
+.md-tabs{
+    background-color: var(--bb-red);
+}

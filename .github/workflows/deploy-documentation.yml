@@ -19,15 +19,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout docs branch
-      uses: actions/checkout@v4
+        uses: actions/checkout@v4
 
       - name: Setup Python
-      uses: action/setup-python@v5
-      with:
-        python-version: "3.x"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
 
-      - name: Install MkDocs
-        run: pip install mkdocs
+      - name: Install MkDocs Material
+        run: pip install mkdocs-material
 
       - name: Build site
         run: mkdocs build

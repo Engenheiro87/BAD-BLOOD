@@ -10,4 +10,4 @@ Fusion = "realdeedy/fusion@0.3.0"
 CameraShaker = "encrxyptedethan/camerashaker@1.0.0"
 
 [server-dependencies]
-ProfileStore = "vyon/profilestore@1.0.3"1
+ProfileStore = "vyon/profilestore@1.0.3"

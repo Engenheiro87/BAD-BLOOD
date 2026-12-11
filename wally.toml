@@ -1,0 +1,13 @@
+[package]
+name = "henri/bad-blood"
+version = "0.1.0"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+
+[dependencies]
+Knit = "sleitnick/knit@1.7.0"
+Fusion = "realdeedy/fusion@0.3.0"
+CameraShaker = "encrxyptedethan/camerashaker@1.0.0"
+
+[server-dependencies]
+ProfileStore = "vyon/profilestore@1.0.3"1

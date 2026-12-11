@@ -4,6 +4,9 @@
     "$className": "DataModel",
 
     "ReplicatedStorage": {
+      ".config":{
+	 "$path":"src/aliases/client.config.luau"
+      },
       "Shared": {
         "$path": "src/shared"
       },
@@ -13,6 +16,9 @@
     },
 
     "ServerScriptService": {
+      ".config":{
+	 "$path":"src/aliases/server.config.luau"
+      },
       "Server": {
         "$path": "src/server"
       },
@@ -25,6 +31,9 @@
     "StarterPlayer": {
       "StarterPlayerScripts": {
         "$className":"StarterPlayerScripts",
+      	".config":{
+	    "$path":"src/aliases/client.config.luau"
+      	},
         "Client": {
           "$path": "src/client"
         }

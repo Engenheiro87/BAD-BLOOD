@@ -1,0 +1,16 @@
+{
+        "aliases": {
+        "Shared":"./src/shared",
+        "Server":"./src/server",
+        "Client":"./src/client",
+
+        "Packages": "./Packages",
+        "ServerPackages":"./ServerPackages",
+
+        "CoreApp" : "./src/server/Core",
+        "CombatApp" : "./src/server/Combat",
+        "PlayersApp" : "./src/server/Players",
+        "DataStoreApp" : "./src/server/DataStore",
+        "NetworkApp" : "./src/server/Network"
+    }
+}

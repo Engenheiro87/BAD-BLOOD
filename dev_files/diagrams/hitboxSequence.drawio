@@ -1,0 +1,106 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="0VABPOxdPtB4AsottLw5">
+    <mxGraphModel dx="704" dy="416" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-1" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="Hit (BasePart)" vertex="1">
+          <mxGeometry height="610" width="100" x="260" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-2" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="SpatialQuery" vertex="1">
+          <mxGeometry height="600" width="100" x="440" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-3" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Z2ytpshHGwMEWObbRPXx-2" value="get part parent and verify">
+          <mxGeometry relative="1" width="80" x="0.0028" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+            <mxPoint x="310" y="210" as="sourcePoint" />
+            <mxPoint x="390" y="210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-4" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;" value="get Model" vertex="1">
+          <mxGeometry height="700" width="650" x="240" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-5" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="parent is&lt;div&gt;an unverified&lt;/div&gt;&lt;div&gt;model&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="60" x="240" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-6" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Z2ytpshHGwMEWObbRPXx-1" value="return">
+          <mxGeometry relative="1" x="-0.0028" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="400.25" y="630" />
+            </Array>
+            <mxPoint x="490.5" y="630" as="sourcePoint" />
+            <mxPoint x="410.5" y="630" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-7" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="parent is&lt;div&gt;not a model OR is verified&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="60" x="240" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-8" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="ObjectRegistry" vertex="1">
+          <mxGeometry height="430" width="100" x="620" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-9" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Z2ytpshHGwMEWObbRPXx-8" value="get object by Model">
+          <mxGeometry relative="1" width="80" x="0.0028" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+            <mxPoint x="490" y="330" as="sourcePoint" />
+            <mxPoint x="670" y="330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-11" edge="1" parent="1" source="Z2ytpshHGwMEWObbRPXx-4" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=-0.004;exitY=0.604;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.003;entryY=0.607;entryDx=0;entryDy=0;entryPerimeter=0;strokeWidth=2;" target="Z2ytpshHGwMEWObbRPXx-4" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="560" y="270" as="sourcePoint" />
+            <mxPoint x="610" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-12" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;strokeWidth=2;" value="get object" vertex="1">
+          <mxGeometry height="310" width="550" x="310" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-13" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="object&lt;div&gt;exists&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="60" x="310" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-14" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="object doesn&#39;t&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;exist&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="60" x="320" y="398" as="geometry" />
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-15" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="return">
+          <mxGeometry relative="1" x="-0.0028" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="580.0000000000002" y="442.5" />
+            </Array>
+            <mxPoint x="670" y="442.5" as="sourcePoint" />
+            <mxPoint x="490" y="442.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-16" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="return">
+          <mxGeometry relative="1" x="-0.0028" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="400" y="497.5" />
+            </Array>
+            <mxPoint x="490" y="497.5" as="sourcePoint" />
+            <mxPoint x="310" y="497.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-17" edge="1" parent="1" source="Z2ytpshHGwMEWObbRPXx-12" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.001;exitY=0.494;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.997;entryY=0.499;entryDx=0;entryDy=0;entryPerimeter=0;strokeWidth=2;" target="Z2ytpshHGwMEWObbRPXx-12" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="310" y="349" as="sourcePoint" />
+            <mxPoint x="1115" y="351" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-18" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="_type callable" vertex="1">
+          <mxGeometry height="345" width="100" x="800" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="Z2ytpshHGwMEWObbRPXx-19" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="get callable by _type">
+          <mxGeometry relative="1" width="80" x="0.0028" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+            <mxPoint x="670" y="370" as="sourcePoint" />
+            <mxPoint x="850" y="370" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

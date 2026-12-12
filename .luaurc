@@ -11,6 +11,7 @@
         "CombatApp" : "./src/server/Combat",
         "PlayersApp" : "./src/server/Players",
         "DataStoreApp" : "./src/server/DataStore",
-        "NetworkApp" : "./src/server/Network"
+        "NetworkApp" : "./src/server/Network",
+        "GameElementsApp" : "./src/server/GameElements"
     }
 }

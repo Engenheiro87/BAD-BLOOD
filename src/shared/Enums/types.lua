@@ -1,4 +1,6 @@
 return {
     PlayerObject = 1;
     Channel = 2;
+    Model3D = 3;
+    Fighter = 4;
 }

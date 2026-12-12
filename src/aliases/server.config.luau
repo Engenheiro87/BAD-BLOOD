@@ -13,6 +13,7 @@ return {
             PlayersApp = "@game/ServerScriptService/Server/Players",
             DataStoreApp = "@game/ServerScriptService/Server/DataStore",
             NetworkApp = "@game/ServerScriptService/Server/Network",
+            GameElementsApp = "@game/ServerScriptService/Server/GameElements",
         }
     }
 }

@@ -1,0 +1,12 @@
+return {
+
+    -- Living being
+    BeingDamage = 2;
+    BeingDeath = 3;
+
+    -- Instance
+    InstanceCreated = 4;
+    InstanceDestroyed = 5;
+    InstanceStateChanged = 6;
+
+}

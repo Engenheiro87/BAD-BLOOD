@@ -1,3 +1,4 @@
 return {
-    -- Example = 1
+    InstanceSignal = "instanceSignal";
+    LivingSignal = "livingSignal";
 }

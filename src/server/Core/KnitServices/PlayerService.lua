@@ -14,22 +14,38 @@ function PlayerService:KnitStart()
     -- signals
     self.onPlayerAdded = Signal.new();
     self.onPlayerRemoved = Signal.new();
+    self.onPlayerRespawn = Signal.new();
 
     self.__players = {};
+    self.__respawnConnections = {};
 
     for _, player in Players:GetPlayers() do
 		self:create_player(player);
     end;
 
 	Players.PlayerAdded:Connect(function(player: Player)
-		local player_created = self:create_player(player);
+		local characterLoads = 0;
+		local player_created:PlayerObject.PlayerObject_Instance = self:create_player(player);
 		self.onPlayerAdded:Fire(player_created);
-    end)
+		self.__respawnConnections[player] = player.CharacterAdded:Connect(function(newCharacter)
+			characterLoads += 1;
+			if characterLoads < 2 then
+				return;
+			end;
+			player_created:onRespawn(newCharacter);
+			self.onPlayerRespawn:Fire(player_created, newCharacter);
+		end)
+    end);
 
     Players.PlayerRemoving:Connect(function(player: Player, _reason: Enum.PlayerExitReason)
         local object = self:get_player(player.UserId);
+        local respawnConnection = self.__respawnConnections[player];
         if not object then
             return;
+        end;
+        if respawnConnection then
+            respawnConnection:Disconnect();
+            self.__respawnConnections[player] = nil;
         end;
         self.onPlayerRemoved:Fire(object);
         self:remove_player(player.UserId);

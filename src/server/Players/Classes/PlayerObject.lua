@@ -26,23 +26,13 @@ function PlayerObject.new(player:Player, profile_data:any??)
         self.user_id,
         self
     );
-
-    self:_init();
     
     return self;
 end;
 
-function PlayerObject._init(self:PlayerObject_Instance)
+function PlayerObject.onRespawn(self:PlayerObject_Instance, newCharacter:Model)
 
-    local connections = self.connections;
-    local player = self.player;
-
-    table.insert(
-        connections,
-        player.CharacterAdded:Connect(function(character: Model)
-            self.character = character;
-        end)    
-    );
+    self.character = newCharacter;
     
 end;
 

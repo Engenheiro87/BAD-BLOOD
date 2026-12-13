@@ -1,0 +1,43 @@
+{
+  "name": "BAD-BLOOD",
+  "tree": {
+    "$className": "DataModel",
+
+    "ReplicatedStorage": {
+      ".config":{
+	 "$path":"src/aliases/client.config.luau"
+      },
+      "Shared": {
+        "$path": "src/shared"
+      },
+      "Packages":{
+        "$path": "Packages"
+      }
+    },
+
+    "ServerScriptService": {
+      ".config":{
+	 "$path":"src/aliases/server.config.luau"
+      },
+      "Server": {
+        "$path": "src/server"
+      },
+      "ServerPackages":{
+        "$path": "ServerPackages",
+        "$className":"Folder"
+      }
+    },
+
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$className":"StarterPlayerScripts",
+      	".config":{
+	    "$path":"src/aliases/client.config.luau"
+      	},
+        "Client": {
+          "$path": "src/client"
+        }
+      }
+    }
+  }
+}

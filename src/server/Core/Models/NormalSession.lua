@@ -1,0 +1,118 @@
+local Fighter = require("@CombatApp/Classes/Fighter")
+local FighterFactory = require("@CombatApp/Factories/FighterFactory")
+local Container = require("@CoreApp/Classes/Container")
+local Session = require("@CoreApp/Classes/Session")
+local PlayerObject = require("@PlayersApp/Classes/PlayerObject")
+local types = require("@Shared/Enums/types")
+local InheritanceHandler = require("@Shared/Systems/InheritanceHandler")
+local NormalSession = {};
+NormalSession.__index = NormalSession;
+InheritanceHandler.inheritMethods(NormalSession, NormalSession, {Session});
+
+function NormalSession.new() : NormalSession_Instance
+    local self = InheritanceHandler.inheritAttributes(
+        {}, 
+        NormalSession, 
+        {
+            Session.new()
+        }
+    );
+    
+    self.map = nil; -- TODO: set a map
+
+    local fightersDirectory = 
+        Container.createDirectory("Fighters", workspace);
+    
+    self.fighters = Container.new(
+        types.Fighter,
+        fightersDirectory
+    ):setParentingPolicy(function(fighter): Instance?
+        return fighter.player and workspace or fightersDirectory;
+    end);
+    
+    return self;
+end;
+
+function NormalSession.associatePlayerFighter(
+        playerObject:PlayerObject.PlayerObject_Instance, 
+        fighter: Fighter.Fighter_Instance
+    )    
+
+    playerObject:setFighterObject(fighter);
+    fighter:setPlayerObject(playerObject);
+    -- TODO: let the player know about the fighter creation
+    
+end;
+
+function NormalSession.disassociatePlayerFighter(
+        playerObject:PlayerObject.PlayerObject_Instance, 
+        fighter: Fighter.Fighter_Instance
+    )    
+
+    -- TODO: let the player know about the fighter destruction
+    playerObject:setFighterObject(nil);
+    fighter:setPlayerObject(nil);
+    
+end;
+
+function NormalSession.createFighterForPlayer(self:NormalSession_Instance, playerObject)
+    
+    -- double checks there's no current fighter
+    -- for this player.
+    self:clearPlayerFighter(playerObject);
+
+    local fighterContainer = self.fighters;
+    local newFighter = FighterFactory.createFighter(
+        playerObject.character, 
+        {
+            player = playerObject
+        }
+    );
+
+    -- association first (container uses it for parenting)
+    NormalSession.associatePlayerFighter(
+        playerObject,
+        newFighter
+    );
+    fighterContainer:insert(newFighter, playerObject.user_id);
+
+end;
+
+function NormalSession.onPlayerJoin(self:NormalSession_Instance, playerObject)
+    self:createFighterForPlayer(playerObject);
+end;
+
+function NormalSession.onPlayerLeaving(self:NormalSession_Instance, playerObject)
+    self:clearPlayerFighter(playerObject);
+end;
+
+function NormalSession.onPlayerRespawn(self:NormalSession_Instance, playerObject, newCharacter)
+    
+    self:clearPlayerFighter(playerObject);
+    self:createFighterForPlayer(playerObject);
+
+end;
+
+function NormalSession.clearPlayerFighter(self:NormalSession_Instance, playerObject)
+    
+    local fighters = self.fighters;
+    local previousFighter:Fighter.Fighter_Instance = 
+        playerObject.fighter and fighters:getObject(playerObject.user_id);
+
+    if previousFighter then
+        previousFighter:destroy();
+        fighters:remove(playerObject.user_id);
+    end;
+
+end;
+
+type NormalSession_fields = {
+    map:any;
+    fighters:Container.Container_Instance;
+};
+
+export type NormalSession_Instance = NormalSession_fields &
+typeof(NormalSession)
+&Session.Session_Instance;
+
+return NormalSession

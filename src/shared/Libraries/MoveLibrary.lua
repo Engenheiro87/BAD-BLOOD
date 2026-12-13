@@ -1,6 +1,9 @@
-local types = require("@Shared/Enums/types")
+local Constraints = require("@Shared/Libraries/Constraints")
 
-HITBOX_TYPES = types.HITBOX_TYPES;
+HITBOX_ORIENTATIONS = {
+    front = -1;
+    back = 1;
+}
 MOVES = {
     Punch = 1;
     HighKick = 2;
@@ -12,6 +15,7 @@ DEFAULT_TIMES = {
 }
 
 return {
+    HITBOX_ORIENTATIONS = HITBOX_ORIENTATIONS;
     MOVES = MOVES;
     
     MoveData = {
@@ -28,10 +32,10 @@ return {
             -- time (after full recoil) until the player can reuse the move.
             cooldownTime = DEFAULT_TIMES.cooldownTime;
 
-            -- points at the respective hitbox to be activated
-            -- during the active window of this move
-            hitboxType = HITBOX_TYPES.punchHB;
-
+            range = Constraints.ATTACK_RANGES.smallRange;
+            hitboxHeight = Constraints.ATTACK_HEIGHTS.punchHeight;
+            hitboxOrientation = HITBOX_ORIENTATIONS.front;
+            
             -- temporary multiplier so some moves cause more damage
             -- while damage is statis
             -- (supposed to be removed on full combat release)
@@ -43,7 +47,9 @@ return {
             windUpTime = .3;
             damageWindowDuration = .35;
             recoilTime = .32;
-            hitboxType = HITBOX_TYPES.highKickHB;
+            range = Constraints.ATTACK_RANGES.longRange;
+            hitboxHeight = Constraints.ATTACK_HEIGHTS.punchHeight;
+            hitboxOrientation = HITBOX_ORIENTATIONS.front;
             cooldownTime = DEFAULT_TIMES.longerCooldown;
         };
 
@@ -51,7 +57,9 @@ return {
             windUpTime = .2;
             damageWindowDuration = .25;
             recoilTime = .2;
-            hitboxType = HITBOX_TYPES.lowKickHB;
+            range = Constraints.ATTACK_RANGES.mediumRange;
+            hitboxHeight = Constraints.ATTACK_HEIGHTS.lowKickHeight;
+            hitboxOrientation = HITBOX_ORIENTATIONS.front;
             cooldownTime = DEFAULT_TIMES.cooldownTime;
         };
     }

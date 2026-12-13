@@ -28,7 +28,7 @@ function Fighter.new(model, power, resistance) : Fighter_Instance
     self.lastMoveId = nil;
     self.lastMoveTime = 0;
     self.cooldownEnd = 0;
-    self.hitboxes = {};
+    self.hitbox = nil;
 
     self:init();
     
@@ -39,14 +39,6 @@ function Fighter.setResistance(self:Fighter_Instance, resistance)
 
     self.resistance = resistance;
     
-end;
-
-function Fighter.addHitBox(self:Fighter_Instance, hitboxId:any, hitbox:HitBox.HitBox_Instance)
-    self.hitboxes[hitboxId] = hitbox;
-end;
-
-function Fighter.removeHitBox(self:Fighter_Instance, hitboxId:any)
-    self.hitboxes[hitboxId] = nil;
 end;
 
 function Fighter.block(self:Fighter_Instance)
@@ -65,16 +57,23 @@ function Fighter.attack(self:Fighter_Instance, moveId:integer) : number
         return ResultIds.AttackResultIds.unknownMove;
     end;
 
-    local moveHitboxId = moveData.hitboxType;
-    local hitboxes = self.hitboxes;
-    local currentHitbox:HitBox.HitBox_Instance? = hitboxes[moveHitboxId];
-    if not currentHitbox then
-        warn("Couldn't find hitbox with hitbox type =", moveHitboxId, "for move ID =", moveId);
+    local hitbox = self.hitbox;
+    if not hitbox then
+        warn("Fighter doesn't have a hitbox. Fighter=", self);
         return ResultIds.AttackResultIds.missingHitBox;
     end;
+    local charWidth = self:getSize().X;
+    hitbox:setOffsetAndSize(
+        CFrame.new(
+            0,
+            moveData.hitboxHeight,
+            (moveData.hitboxOrientation or -1)*moveData.range/2
+        ),
+        Vector3.new(charWidth, 2, moveData.range)
+    );
         
     task.wait(moveData.windUpTime);
-    currentHitbox:activate(moveData.damageWindowDuration, {damage = self.power});
+    hitbox:activate(moveData.damageWindowDuration, {damage = self.power});
     task.wait(moveData.damageWindowDuration+moveData.recoilTime);
     
     local moveEnd = tick();
@@ -84,6 +83,10 @@ function Fighter.attack(self:Fighter_Instance, moveId:integer) : number
 
     return ResultIds.AttackResultIds.success;
 
+end;
+
+function Fighter.addHitBox(self:Fighter_Instance, hitbox)
+    self.hitbox = hitbox;
 end;
 
 function Fighter.setCooldown(self:Fighter_Instance, endTime:number)
@@ -109,7 +112,7 @@ end;
 type Fighter_fields = {
     power:number;
     resistance:number;
-    hitboxes:{[string]:HitBox.HitBox_Instance};
+    hitbox:HitBox.HitBox_Instance?;
     player:any;
     lastMoveId:number?;
     lastMoveTime:number;

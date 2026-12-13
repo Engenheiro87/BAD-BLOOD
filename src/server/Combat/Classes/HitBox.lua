@@ -29,8 +29,6 @@ function HitBox.setActiveWindow(self:HitBox_Instance, window:number?)
     
 end;
 
-
-
 function HitBox.activate(self:HitBox_Instance, activeWindow:number?, detectionParams:{any}?)
 
     local activationStart = tick();
@@ -83,6 +81,11 @@ function HitBox.activate(self:HitBox_Instance, activeWindow:number?, detectionPa
 
     end)
     
+end;
+
+function HitBox.setOffsetAndSize(self:HitBox_Instance, offset:CFrame, size:Vector3)
+    self.offset = offset;
+    self.size = size;
 end;
 
 function HitBox.deactivate(self:HitBox_Instance)

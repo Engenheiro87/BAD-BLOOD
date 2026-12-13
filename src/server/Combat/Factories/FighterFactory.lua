@@ -17,51 +17,28 @@ function FighterFactory.createFighter(model:Model, params:fighterParams) : Fight
         params.power or FighterFactory.DEFAULTS.power, 
         params.resistance or FighterFactory.DEFAULTS.resistance
     );
-    FighterFactory.createHitBoxes(newFighter);
+    FighterFactory.createHitBox(newFighter);
 
     return newFighter;
 
 end;
 
-function FighterFactory.createHitBoxes(fighter:Fighter.Fighter_Instance)
+function FighterFactory.createHitBox(fighter:Fighter.Fighter_Instance)
     
     local fighterRoot = fighter:get_root();
     
-    local charSize = fighter:getSize();
-    local charWidth = charSize.X;
-
-    local smallRange = Constraints.ATTACK_RANGES.smallRange;
-    local mediumRange = Constraints.ATTACK_RANGES.mediumRange;
-    local longRange = Constraints.ATTACK_RANGES.longRange;
-
     local overlapParams = OverlapParams.new();
     overlapParams.FilterDescendantsInstances = {fighter:get_model()};
     overlapParams.FilterType = Enum.RaycastFilterType.Exclude;
+
+    local newHitBox = HitBox.new({
+        reference = fighterRoot;
+        offset = CFrame.new();
+        size = Vector3.zero;
+        overlapParams = overlapParams;
+    }):setConnection(types.Fighter, FighterFactory.onFighterHit);
     
-    local punchHB = HitBox.new({
-        reference = fighterRoot;
-        offset = CFrame.new(0, .5, -smallRange/2);
-        size = Vector3.new(charWidth, 2, smallRange);
-        overlapParams = overlapParams;
-    }):setConnection(types.Fighter, FighterFactory.onFighterHit);
-
-    local lowKickHB = HitBox.new({
-        reference = fighterRoot;
-        offset = CFrame.new(0, -1, -mediumRange/2);
-        size = Vector3.new(charWidth, 2, mediumRange);
-        overlapParams = overlapParams;
-    }):setConnection(types.Fighter, FighterFactory.onFighterHit);
-
-    local highKickHB = HitBox.new({
-        reference = fighterRoot;
-        offset = CFrame.new(0, 1, -longRange/2);
-        size = Vector3.new(charWidth, 2.3, longRange);
-        overlapParams = overlapParams;
-    }):setConnection(types.Fighter, FighterFactory.onFighterHit);
-
-    fighter:addHitBox(types.HITBOX_TYPES.punchHB, punchHB);
-    fighter:addHitBox(types.HITBOX_TYPES.lowKickHB, lowKickHB);
-    fighter:addHitBox(types.HITBOX_TYPES.highKickHB, highKickHB);
+    fighter:addHitBox(newHitBox);
     
 end;
 

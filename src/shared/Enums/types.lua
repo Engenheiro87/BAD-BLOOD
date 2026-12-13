@@ -3,4 +3,5 @@ return {
     Channel = 2;
     Model3D = 3;
     Fighter = 4;
+    Unknown = 5;
 }

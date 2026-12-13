@@ -1,9 +1,11 @@
+local Debris = game:GetService("Debris")
 local RunService = game:GetService("RunService")
 
 local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
 local types = require("@Shared/Enums/types")
 local HitBox = {};
 HitBox.__index = HitBox;
+VISUALIZE = false;
 
 function HitBox.new(hitboxParams:hitboxParams) : HitBox_Instance
     local self = setmetatable({}, HitBox);
@@ -16,6 +18,7 @@ function HitBox.new(hitboxParams:hitboxParams) : HitBox_Instance
     self.overlapParams = hitboxParams.overlapParams;
     self.connections = {};
     self.maxObjectDetections = hitboxParams.maxObjectDetections or 1;
+    self._type = types.HitBox;
     
     return self;
 end;
@@ -28,52 +31,57 @@ end;
 
 
 
-function HitBox.activate(self:HitBox_Instance)
+function HitBox.activate(self:HitBox_Instance, activeWindow:number?, detectionParams:{any}?)
 
     local activationStart = tick();
-    local activationEnd = self.activeWindow and activationStart + self.activeWindow;
+    local activationEnd = 
+        (activeWindow and activationStart + activeWindow) or
+        (self.activeWindow and activationStart + self.activeWindow);
 
     local instancesToFilter = {};
     local detections = 0;
 
     self.enabled = true;
-    while self.enabled do
-
-        if activationEnd and tick()>=activationEnd then
-            self:deactivate();
-            break;
-        end;
-        local queryResult = self:spatialQuery();
-        
-        for _, part:BasePart in queryResult do
+    task.spawn(function()
+        while self.enabled do
             
-            if detections>=self.maxObjectDetections then
+            if activationEnd and tick()>=activationEnd then
                 self:deactivate();
                 break;
             end;
-
-            local modelAncestor = part:FindFirstAncestorOfClass("Model");
-            -- model was already verified
-            if table.find(instancesToFilter, modelAncestor) or table.find(instancesToFilter, part) then
-                continue;
-            end;
+            local queryResult = self:spatialQuery();
             
-            if not modelAncestor then
-                -- random part
-		table.insert(instancesToFilter, part);
-                self:onPartFound(part);
-                continue;
-            end;
-            
-            table.insert(instancesToFilter, modelAncestor);
-            self:onModelFound(part, modelAncestor);
-            detections+=1;
+            for _, part:BasePart in queryResult do
+                
+                if detections>=self.maxObjectDetections then
+                    self:deactivate();
+                    break;
+                end;
 
+                local modelAncestor = part:FindFirstAncestorOfClass("Model");
+                -- model was already verified
+                if table.find(instancesToFilter, modelAncestor) or table.find(instancesToFilter, part) then
+                    continue;
+                end;
+                
+                if not modelAncestor then
+                    -- random part
+                    table.insert(instancesToFilter, part);
+                    self:onPartFound(part, detectionParams);
+                    continue;
+                end;
+                
+                table.insert(instancesToFilter, modelAncestor);
+                self:onModelFound(part, modelAncestor, detectionParams);
+                detections+=1;
+                
+            end;
+            RunService.Heartbeat:Wait();
+            
         end;
-        RunService.Heartbeat:Wait();
-    
-    end;
-    table.clear(instancesToFilter);
+        table.clear(instancesToFilter);
+
+    end)
     
 end;
 
@@ -90,6 +98,9 @@ function HitBox.spatialQuery(self:HitBox_Instance)
 
     local hitboxCFrame = self.reference.CFrame * self.offset;
     local hitboxSize = self.size;
+    if VISUALIZE then
+        HitBox.render(hitboxCFrame, hitboxSize);
+    end;
     return workspace:GetPartBoundsInBox(hitboxCFrame, hitboxSize, self.overlapParams);
     
 end;
@@ -105,13 +116,42 @@ function HitBox.runCallableOfType(self:HitBox_Instance, _type, ...)
     end;
 end;
 
-function HitBox.onPartFound(self:HitBox_Instance, part:BasePart)
-    self:runCallableOfType(types.Unknown, {part = part});
+function HitBox.onPartFound(self:HitBox_Instance, part:BasePart, detectionParams)
+    self:runCallableOfType(
+        types.Unknown, 
+        {
+            part = part, 
+            activateCallParams=detectionParams
+        }
+    );
 end;
 
-function HitBox.onModelFound(self:HitBox_Instance, part:BasePart, model:Model)
+function HitBox.onModelFound(self:HitBox_Instance, part:BasePart, model:Model, detectionParams)
     local ancestorObject = ObjectRegistry.get(types.Model3D, model);
-    self:runCallableOfType(ancestorObject and ancestorObject._type or types.Unknown, {part = part, model = model, object = ancestorObject});
+    self:runCallableOfType(
+        ancestorObject and ancestorObject._type or types.Unknown, 
+        {
+            part = part;
+            model = model;
+            object = ancestorObject;
+            activateCallParams=detectionParams;
+        }
+    );
+end;
+
+function HitBox.render(cframe:CFrame, size:Vector3, duration:number?)
+    local part = Instance.new("Part");
+    part.CFrame = cframe;
+    part.Size = size;
+    part.Anchored = true;
+    part.CanCollide = false;
+    part.CanQuery = false;
+    part.CanTouch = false;
+    part.Transparency = .5;
+    part.BrickColor = BrickColor.Red();
+    part.Material = Enum.Material.Neon;
+    part.Parent = workspace;
+    Debris:AddItem(part, duration or .5);
 end;
 
 export type hitboxParams = {
@@ -126,6 +166,7 @@ export type callbackParams = {
     part:BasePart;
     model: Model;
     object: {any};
+    activateCallParams:{any}?;
 };
 
 type HitBox_fields = {

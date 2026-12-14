@@ -17,6 +17,7 @@ theme:
 nav:
   - Home: index.md
   - Documents: documents/index.md
+  - Sprints: sprints/index.md
   - Vision: documents/vision.md
 extra_css:
   - stylesheets/extra.css

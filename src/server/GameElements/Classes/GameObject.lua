@@ -85,11 +85,10 @@ end;
 function GameObject.take_damage(self:GameObject_Instance, damage:number)
     LivingBeing.take_damage(self, damage);
     if DAMAGE_HUMANOID then
-	local humanoid = self:get_humanoid();
-	if humanoid then
-	    humanoid.Health = self.health;
-	end;
-
+        local humanoid = self:get_humanoid();
+        if humanoid then
+            humanoid.Health = self.health;
+        end;
     end;
 end;
 
@@ -168,7 +167,7 @@ function GameObject.serialize(self:GameObject_Instance)
         id = self.id;
 
         model = self.model;
-        model_name = self.model_name;
+        variant = self.model_name;
         state = self.state;
 
         health = self.health;
@@ -181,10 +180,6 @@ end;
 
 function GameObject.broadcast_creation(self:GameObject_Instance)
     local instance_channel = self.instance_channel;
-
-    ObjectRegistry.register(
-        self._type, self.id, self
-    );
 
     if instance_channel then
 	    instance_channel:fire(

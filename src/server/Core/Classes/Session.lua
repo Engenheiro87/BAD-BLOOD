@@ -27,6 +27,10 @@ function Session:onPlayerRespawn(playerObject, newCharacter)
     error("No implementation for Session:onPlayerRespawn() on session = ", self);
 end;
 
+function Session.serialize(self:Session_Instance)
+    error("No implementation for Session:serialize() on session ="..tostring(self));
+end;
+
 type Session_fields = {
     timeStart:number;
     commandRouter:CommandRouter.CommandRouter_Instance;

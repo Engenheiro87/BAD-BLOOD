@@ -109,6 +109,17 @@ function Fighter.getStateEnum(self:Fighter_Instance)
     
 end;
 
+function Fighter.serialize(self:Fighter_Instance)
+    local primitive = GameObject.serialize(self);
+    local playerObject = self.player;
+
+    primitive.userId = playerObject and playerObject.user_id;
+    primitive.power = self.power;
+    primitive.resistance = self.resistance;
+    
+    return primitive;
+end;
+
 type Fighter_fields = {
     power:number;
     resistance:number;

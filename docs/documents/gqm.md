@@ -111,10 +111,16 @@ The strategy adopted varies for each metric according to the following table
 
 | Metric | Collection start | Measurement frequency |
 | :---- | :---- | :---- |
-| Metric 1 | After Sprint 1 | Every sprint |
-| Metric 2 | After and during Sprint 1, respectively | Every sprint and every CI execution, respectively. |
+| Metric 1 | After Sprint 3 | Every sprint |
+| Metric 2 | After and during Sprint 3, respectively | Every sprint and every CI execution, respectively. |
 | Metric 3 | After the first week of release | Weekly |
 | Metric 4 | After the first week of release | Weekly |
 | Metric 5 | One month after the first release with paid products implemented. | Monthly |
 | Metric 6 | One month after the first release with paid products implemented. | Monthly |
 
+# 6 \- Versioning
+
+| Version | Publish Date | Title |
+| -- | -- | -- |
+| 1.0.0 | 2026/12/09 | Initial Version |
+| 1.1.0 | 2026/12/14 | Changes in target definition strategy |

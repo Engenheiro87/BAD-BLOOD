@@ -20,10 +20,11 @@ function Channel.new(channel_name:string, signal)
             ObjectRegistry.get(
                 types.PlayerObject,
                 player.UserId
-            );
+            ) or self:waitForPlayerId(player.UserId, 15);
 
         if not translated_player then
             warn("Couldn't find player_object instance for player id = "..tostring(player.UserId));
+	    warn("object registry =", ObjectRegistry);
             return;
         elseif translated_player.is_bot then
             warn("Can't fire a signal to a bot.");
@@ -45,6 +46,20 @@ function Channel.new(channel_name:string, signal)
     );
     
     return self;
+end;
+
+function Channel.waitForPlayerId(self:Channel_Instance, userId, maxWait:number?)
+    local playerObject;
+    local start = tick();
+    while not playerObject and tick()-start<maxWait do
+	playerObject  = 
+            ObjectRegistry.get(
+	        types.PlayerObject,
+	        user_id 
+            );
+	task.wait(.05);
+    end;
+    return playerObject;
 end;
 
 function Channel:connect(connection_name:string, callable)

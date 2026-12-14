@@ -1,13 +1,23 @@
 local UserService = game:GetService("UserService")
 
+local StateClass = require("@CoreApp/Classes/StateClass")
 local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
 local DataTemplate = require("@DataStoreApp/DataTemplate")
+local States = require("@Shared/Enums/States")
 local types = require("@Shared/Enums/types")
+local InheritanceHandler = require("@Shared/Systems/InheritanceHandler")
 local PlayerObject = {};
 PlayerObject.__index = PlayerObject;
+InheritanceHandler.inheritMethods(PlayerObject, PlayerObject, {StateClass});
 
 function PlayerObject.new(player:Player, profile_data:any??)
-    local self = setmetatable({}, PlayerObject);
+    local self = InheritanceHandler.inheritAttributes(
+        {}, 
+        PlayerObject, 
+        {
+            StateClass.new(States.playerStates.Loading);
+        }
+    )
 
     local user_info = PlayerObject.get_user_info(player.UserId);
 
@@ -89,6 +99,7 @@ type PlayerObject_fields = {
     fighter: any;
 };
 
-export type PlayerObject_Instance = PlayerObject_fields&typeof(PlayerObject);
+export type PlayerObject_Instance = PlayerObject_fields&typeof(PlayerObject)
+&StateClass.StateClass_Instance;
 
 return PlayerObject;

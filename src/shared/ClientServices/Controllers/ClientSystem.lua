@@ -1,0 +1,166 @@
+local Players = game:GetService("Players")
+
+local ControllerRegistry = require("@ClientUtils/ControllerRegistry");
+local SessionController = require("@Controllers/SessionController")
+local Knit = require("@Packages/Knit")
+local ControllerFactory = require("@ClientUtils/ControllerFactory");
+local ContextEnums = require("@Shared/Enums/ContextEnums")
+local SignalNames = require("@Shared/Enums/SignalNames")
+local types = require("@Shared/Enums/types")
+local ClientSystem = {};
+ClientSystem.__index = ClientSystem;
+
+function ClientSystem.new() : ClientSystem_Instance
+    local self = setmetatable({}, ClientSystem);
+    
+    self.session = nil;
+    self.localPlayer = Players.LocalPlayer;
+    self.knitControllers = {
+        NetworkController = Knit.GetController("NetworkController");
+    }
+
+    self.signalRoutes = {
+        [SignalNames.SessionSnapshot] = self.onSessionSnapshot;
+        [SignalNames.InstanceSignal] = self.onInstanceSignal;
+        [SignalNames.LivingSignal] = self.onLivingSignal;
+    };
+    self.contextRoutes = {
+        [ContextEnums.InstanceCreated] = self.onInstanceCreated;
+        [ContextEnums.InstanceDestroyed] = self.onInstanceDestroyed;
+        [ContextEnums.BeingDamage] = self.onBeingDamaged;
+        [ContextEnums.BeingDeath] = self.onBeingDeath;
+    }
+    
+    return self;
+end;
+
+-- LOADING
+function ClientSystem.run(self:ClientSystem_Instance)
+    
+    self:waitForDependencies();
+    local networkController = self.knitControllers.NetworkController;
+    local finishedLoadingSignal = networkController:get_signal(
+        SignalNames.PlayerFinishedLoading
+    );
+    self:loadSignalRoutes();
+
+    -- telling the server we're ready.
+    finishedLoadingSignal:Fire();
+end;
+
+function ClientSystem.waitForDependencies(self:ClientSystem_Instance)
+    local localPlayer = self.localPlayer;
+    local character;
+
+    if not localPlayer:HasAppearanceLoaded() then
+        character = localPlayer.Character or localPlayer.CharacterAdded:Wait();
+        character:WaitForChild("HumanoidRootPart");
+    end;
+end;
+
+function ClientSystem.loadSignalRoutes(self:ClientSystem_Instance)
+    local NetworkController = self.knitControllers.NetworkController;
+    for signalName, callable in self.signalRoutes do
+        local knitSignal = NetworkController:get_signal(signalName);
+        knitSignal:Connect(function(...)
+            callable(self, ...);
+        end);
+    end
+end;
+--
+
+-- SIGNAL ANSWERS
+function ClientSystem.routeToContext(self:ClientSystem_Instance, params)    
+    local context = params.context;
+    local json = params.json;
+    local routedCallable = self.contextRoutes[context];
+    
+    if not routedCallable then
+        warn("Couldn't find routed method for context =", context);
+        return;
+    end;
+    routedCallable(self, json);
+end;
+function ClientSystem.onSessionSnapshot(self:ClientSystem_Instance, snapshot)
+    print("received session snapshot =", snapshot);
+    local session = ControllerFactory.create(snapshot);
+    self.session = session;
+end;
+ClientSystem.onInstanceSignal = ClientSystem.routeToContext;
+ClientSystem.onLivingSignal = ClientSystem.routeToContext;
+
+--
+
+-- CONTEXT ANSWERS
+function ClientSystem.onInstanceCreated(self:ClientSystem_Instance, json)
+    
+    print("on instance created called with json =", json);
+    local session = self.session;
+    if json._type == types.Fighter then
+        session:addFighter(
+            json.id, 
+            ControllerFactory.create(json)
+        );
+    end;
+
+end;
+
+function ClientSystem.onInstanceDestroyed(self:ClientSystem_Instance, json)
+
+    local _type, id = json._type, json.id;
+    local controller = ControllerRegistry.get(
+        _type,
+        id
+    );
+    if controller and controller['destroy'] then
+        controller:destroy();
+    end;
+
+    if _type == types.Fighter then
+        self.session:removeFighter(id);
+    end;
+
+
+end;
+
+function ClientSystem.onBeingDamaged(self:ClientSystem_Instance, json)
+    
+    local _type, id = json._type, json.id;
+    local controller = ControllerRegistry.get(
+        _type,
+        id
+    );
+    if controller and controller['setHealth'] then
+        controller:setHealth(json.health);
+    end;
+    
+end;
+
+function ClientSystem.onBeingDeath(self:ClientSystem_Instance, json)
+    
+    local _type, id = json._type, json.id;
+    local controller = ControllerRegistry.get(
+        _type,
+        id
+    );
+    if controller and controller['kill'] then
+        controller:kill();
+    end;
+    
+end;
+
+
+--
+
+type ClientSystem_fields = {
+    session:SessionController.SessionController_Instance;
+    localPlayer:Player;
+    signalRoutes:{[any]:(any)->(any)};
+    knitControllers:{[string]:any};
+    contextRoutes:{[string]:any};
+};
+
+export type ClientSystem_Instance = ClientSystem_fields &
+typeof(ClientSystem);
+
+return ClientSystem

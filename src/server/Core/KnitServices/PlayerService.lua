@@ -6,7 +6,10 @@ local PlayerObject = require("@PlayersApp/Classes/PlayerObject")
 
 local PlayerService = Knit.CreateService({
     Name = "PlayerService";
-    Client = {};
+    Client = {
+	Loaded = Knit.CreateSignal();
+	IsLoaded = false;
+    };
     LOADED = Signal.new();
 });
 
@@ -24,7 +27,7 @@ function PlayerService:KnitStart()
     end;
 
 	Players.PlayerAdded:Connect(function(player: Player)
-		local characterLoads = 0;
+		local characterLoads = 1;
 		local player_created:PlayerObject.PlayerObject_Instance = self:create_player(player);
 		self.onPlayerAdded:Fire(player_created);
 		self.__respawnConnections[player] = player.CharacterAdded:Connect(function(newCharacter)
@@ -55,7 +58,9 @@ end;
 
 function PlayerService:setLoaded(loaded)
     self.Loaded = loaded;
+    self.Client.IsLoaded = loaded;
     if loaded then
+	self.Client.Loaded:Fire();
         self.LOADED:Fire();
     end;
 end;

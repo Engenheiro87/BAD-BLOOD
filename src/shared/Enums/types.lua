@@ -5,4 +5,5 @@ return {
     Fighter = 4;
     Unknown = 5;
     HitBox = 6;
+    Session = 7;
 }

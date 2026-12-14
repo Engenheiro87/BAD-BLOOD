@@ -54,8 +54,8 @@ function Channel.waitForPlayerId(self:Channel_Instance, userId, maxWait:number?)
     while not playerObject and tick()-start<maxWait do
 	playerObject  = 
             ObjectRegistry.get(
-	        types.PlayerObject,
-	        user_id 
+                types.PlayerObject,
+                userId 
             );
 	task.wait(.05);
     end;

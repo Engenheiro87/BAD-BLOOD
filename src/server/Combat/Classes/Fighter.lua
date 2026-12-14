@@ -45,7 +45,7 @@ function Fighter.block(self:Fighter_Instance)
     
 end;
 
-function Fighter.attack(self:Fighter_Instance, moveId:integer) : number
+function Fighter.attack(self:Fighter_Instance, moveId:number) : number
 
     if self:isOnCooldown() then
         return ResultIds.AttackResultIds.onCooldown;

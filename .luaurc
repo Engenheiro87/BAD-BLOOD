@@ -4,6 +4,10 @@
         "Server":"./src/server",
         "Client":"./src/client",
 
+        "ClientServices":"./src/shared/ClientServices",
+        "Controllers":"./src/shared/ClientServices/Controllers",
+        "ClientUtils":"./src/shared/ClientServices/Utils",
+
         "Packages": "./Packages",
         "ServerPackages":"./ServerPackages",
 

@@ -27,14 +27,9 @@ function PlayerService:KnitStart()
     end;
 
 	Players.PlayerAdded:Connect(function(player: Player)
-		local characterLoads = 1;
 		local player_created:PlayerObject.PlayerObject_Instance = self:create_player(player);
 		self.onPlayerAdded:Fire(player_created);
 		self.__respawnConnections[player] = player.CharacterAdded:Connect(function(newCharacter)
-			characterLoads += 1;
-			if characterLoads < 2 then
-				return;
-			end;
 			player_created:onRespawn(newCharacter);
 			self.onPlayerRespawn:Fire(player_created, newCharacter);
 		end)

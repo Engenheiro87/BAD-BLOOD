@@ -64,7 +64,6 @@ function NormalSession.associatePlayerFighter(
 
     playerObject:setFighterObject(fighter);
     fighter:setPlayerObject(playerObject);
-    -- TODO: let the player know about the fighter creation
     
 end;
 
@@ -73,7 +72,6 @@ function NormalSession.disassociatePlayerFighter(
         fighter: Fighter.Fighter_Instance
     )    
 
-    -- TODO: let the player know about the fighter destruction
     playerObject:setFighterObject(nil);
     fighter:setPlayerObject(nil);
     
@@ -133,6 +131,11 @@ end;
 
 function NormalSession.onPlayerRespawn(self:NormalSession_Instance, playerObject, newCharacter)
     
+    local currentState = playerObject:getState();
+    if currentState == States.playerStates.Loading then
+        warn("Loading player attempted to run player respawn");
+        return;
+    end;
     self:clearPlayerFighter(playerObject);
     self:createFighterForPlayer(playerObject);
 

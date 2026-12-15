@@ -4,6 +4,7 @@ local ControllerRegistry = require("@ClientUtils/ControllerRegistry");
 local SessionController = require("@Controllers/SessionController")
 local Knit = require("@Packages/Knit")
 local ControllerFactory = require("@ClientUtils/ControllerFactory");
+local FighterController = require("@Controllers/FighterController")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local SignalNames = require("@Shared/Enums/SignalNames")
 local types = require("@Shared/Enums/types")
@@ -14,6 +15,7 @@ function ClientSystem.new() : ClientSystem_Instance
     local self = setmetatable({}, ClientSystem);
     
     self.session = nil;
+    self.currentFighter = nil;
     self.localPlayer = Players.LocalPlayer;
     self.knitControllers = {
         NetworkController = Knit.GetController("NetworkController");
@@ -23,12 +25,14 @@ function ClientSystem.new() : ClientSystem_Instance
         [SignalNames.SessionSnapshot] = self.onSessionSnapshot;
         [SignalNames.InstanceSignal] = self.onInstanceSignal;
         [SignalNames.LivingSignal] = self.onLivingSignal;
+        [SignalNames.PlayerSignal] = self.onPlayerSignal;
     };
     self.contextRoutes = {
         [ContextEnums.InstanceCreated] = self.onInstanceCreated;
         [ContextEnums.InstanceDestroyed] = self.onInstanceDestroyed;
         [ContextEnums.BeingDamage] = self.onBeingDamaged;
         [ContextEnums.BeingDeath] = self.onBeingDeath;
+        [ContextEnums.fighterAddedOrRemoved] = self.onFighterAddedRemoved;
     }
     
     return self;
@@ -88,13 +92,13 @@ function ClientSystem.onSessionSnapshot(self:ClientSystem_Instance, snapshot)
 end;
 ClientSystem.onInstanceSignal = ClientSystem.routeToContext;
 ClientSystem.onLivingSignal = ClientSystem.routeToContext;
+ClientSystem.onPlayerSignal = ClientSystem.routeToContext;
 
 --
 
 -- CONTEXT ANSWERS
 function ClientSystem.onInstanceCreated(self:ClientSystem_Instance, json)
     
-    print("on instance created called with json =", json);
     local session = self.session;
     if json._type == types.Fighter then
         session:addFighter(
@@ -149,7 +153,34 @@ function ClientSystem.onBeingDeath(self:ClientSystem_Instance, json)
     
 end;
 
+function ClientSystem.onFighterAddedRemoved(self:ClientSystem_Instance, json)
 
+    local fighterId = json.fighterId;
+    local fighterController = fighterId and ControllerRegistry.get(
+        types.Fighter,
+        fighterId
+    );
+
+    -- a new fighter was set in the server for this player
+    -- but the controller doesn't exist yet.
+    if fighterId and not fighterController then
+        warn("Couldn't find Local Fighter Controller instance with ID=", fighterId);
+        return;
+    end;
+
+    self:setLocalFighterController(fighterController);
+
+end;
+
+--
+
+-- CLIENT SYSTEM METHODS
+function ClientSystem.setLocalFighterController(self:ClientSystem_Instance, fighterController)
+
+    self.currentFighter = fighterController;
+    fighterController:setAsLocal(true);
+
+end;
 --
 
 type ClientSystem_fields = {
@@ -158,6 +189,7 @@ type ClientSystem_fields = {
     signalRoutes:{[any]:(any)->(any)};
     knitControllers:{[string]:any};
     contextRoutes:{[string]:any};
+    currentFighter:FighterController.FighterController_Instance?;
 };
 
 export type ClientSystem_Instance = ClientSystem_fields &

@@ -9,4 +9,7 @@ return {
     InstanceDestroyed = 5;
     InstanceStateChanged = 6;
 
+    -- Player
+    fighterAddedOrRemoved = 7;
+
 }

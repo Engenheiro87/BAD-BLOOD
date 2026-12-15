@@ -18,7 +18,23 @@ function FighterController.new(json, createFunction, sessionProperties) : Fighte
     self.power = json.power;
     self.resistance = json.resistance;
     
+    -- Controller attributes
+    self.localFighter = false;
+    
     return self;
+end;
+
+function FighterController.setAsLocal(self:FighterController_Instance, isLocal:boolean)
+    local currentValue = self.localFighter;
+    if currentValue == isLocal then
+        return;
+    end;
+    self.localFighter = isLocal;
+
+    if isLocal then
+        -- Set indicators or start UI
+        -- based on this controller.
+    end;
 end;
 
 function FighterController.setHealth(self:FighterController_Instance, newHealth)
@@ -34,6 +50,7 @@ type FighterController_fields = {
     userId:number?;
     power:number;
     resistance:number;
+    localFighter:boolean;
 };
 
 export type FighterController_Instance = FighterController_fields &

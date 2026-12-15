@@ -1,4 +1,5 @@
 return {
+    PlayerSignal = "playerSignal";
     PlayerFinishedLoading = "playerFinishedLoading";
     SessionSnapshot = "sessionSnapshot";
     

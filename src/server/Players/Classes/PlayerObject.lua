@@ -3,6 +3,8 @@ local UserService = game:GetService("UserService")
 local StateClass = require("@CoreApp/Classes/StateClass")
 local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
 local DataTemplate = require("@DataStoreApp/DataTemplate")
+local ContextEnums = require("@Shared/Enums/ContextEnums")
+local SignalNames = require("@Shared/Enums/SignalNames")
 local States = require("@Shared/Enums/States")
 local types = require("@Shared/Enums/types")
 local InheritanceHandler = require("@Shared/Systems/InheritanceHandler")
@@ -70,7 +72,23 @@ end;
 
 function PlayerObject.setFighterObject(self:PlayerObject_Instance, fighter)
 
+    local playerChannel = ObjectRegistry.get(
+        types.Channel,
+        SignalNames.PlayerSignal
+    );
+    local userId = self.user_id;
     self.fighter = fighter;
+    if playerChannel then
+        playerChannel:fire_client(
+            userId,
+            {
+                context = ContextEnums.fighterAddedOrRemoved,
+                json = {
+                    fighterId = fighter and fighter.id;
+                }
+            }
+        );
+    end;
 
 end;
 

@@ -1,5 +1,10 @@
 return {
 
+    InputControllerContexts = {
+        Default = 0;
+        FighterOn = 1;
+    };
+
     -- Living being
     BeingDamage = 2;
     BeingDeath = 3;

@@ -1,4 +1,9 @@
 return {
+    ControllingTypes = {
+        keyboard = 0;
+        touch = 1;
+        gamepad = 3;
+    };
     PlayerObject = 1;
     Channel = 2;
     Model3D = 3;

@@ -11,7 +11,7 @@ function SessionController.new(json, createFunction, systemProperties) : Session
     self.fighters = PythonImported.dict_comprehension(
         json.fighters, 
         function(userId, fighterData)
-            return fighterData.id, createFunction(fighterData);
+            return fighterData.id, createFunction(fighterData, systemProperties);
         end
     );
     

@@ -1,3 +1,9 @@
+local ContextEnums = require("@Shared/Enums/ContextEnums")
+local SignalNames = require("@Shared/Enums/SignalNames")
+local types = require("@Shared/Enums/types")
+local KeybindsLibrary = require("@Shared/Libraries/KeybindsLibrary")
+local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
+local PythonImported = require("@Shared/Systems/PythonImported")
 local FighterController = {};
 FighterController.__index = FighterController;
 
@@ -19,6 +25,7 @@ function FighterController.new(json, createFunction, sessionProperties) : Fighte
     self.resistance = json.resistance;
     
     -- Controller attributes
+    self.dependencies = sessionProperties;
     self.localFighter = false;
     
     return self;
@@ -37,6 +44,18 @@ function FighterController.setAsLocal(self:FighterController_Instance, isLocal:b
     end;
 end;
 
+function FighterController.loadInputs(self:FighterController_Instance, inputController)
+
+    print("loading fighter inputs... fighter =", self);
+    
+end;
+
+function FighterController.unloadInputs(self:FighterController_Instance, inputController)
+
+    print("unloading fighter inputs... fighter =", self);
+    
+end;
+
 function FighterController.setHealth(self:FighterController_Instance, newHealth)
     self.health = newHealth;
 end;
@@ -51,6 +70,7 @@ type FighterController_fields = {
     power:number;
     resistance:number;
     localFighter:boolean;
+    dependencies:{[string]:any}
 };
 
 export type FighterController_Instance = FighterController_fields &

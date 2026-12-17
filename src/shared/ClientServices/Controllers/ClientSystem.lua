@@ -4,7 +4,9 @@ local ControllerRegistry = require("@ClientUtils/ControllerRegistry");
 local SessionController = require("@Controllers/SessionController")
 local Knit = require("@Packages/Knit")
 local ControllerFactory = require("@ClientUtils/ControllerFactory");
+local BindedAction = require("@Controllers/BindedAction")
 local FighterController = require("@Controllers/FighterController")
+local InputController = require("@Controllers/InputController")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local SignalNames = require("@Shared/Enums/SignalNames")
 local types = require("@Shared/Enums/types")
@@ -20,6 +22,11 @@ function ClientSystem.new() : ClientSystem_Instance
     self.knitControllers = {
         NetworkController = Knit.GetController("NetworkController");
     }
+    self.inputController = InputController.new();
+    self.descendantsDependencies = {
+        knitControllers = self.knitControllers;
+        inputController = self.inputController;
+    };
 
     self.signalRoutes = {
         [SignalNames.SessionSnapshot] = self.onSessionSnapshot;
@@ -87,7 +94,7 @@ function ClientSystem.routeToContext(self:ClientSystem_Instance, params)
 end;
 function ClientSystem.onSessionSnapshot(self:ClientSystem_Instance, snapshot)
     print("received session snapshot =", snapshot);
-    local session = ControllerFactory.create(snapshot);
+    local session = ControllerFactory.create(snapshot, self.descendantsDependencies);
     self.session = session;
 end;
 ClientSystem.onInstanceSignal = ClientSystem.routeToContext;
@@ -103,7 +110,7 @@ function ClientSystem.onInstanceCreated(self:ClientSystem_Instance, json)
     if json._type == types.Fighter then
         session:addFighter(
             json.id, 
-            ControllerFactory.create(json)
+            ControllerFactory.create(json, self.descendantsDependencies)
         );
     end;
 
@@ -177,8 +184,26 @@ end;
 -- CLIENT SYSTEM METHODS
 function ClientSystem.setLocalFighterController(self:ClientSystem_Instance, fighterController)
 
+    local inputController = self.inputController;
+    local previousFighter:FighterController.FighterController_Instance? = 
+        self.currentFighter;
+    
+    -- cleans previous fighter
+    if previousFighter then
+        previousFighter:unloadInputs(inputController);
+    end
+
+    -- starts new one
+    if fighterController then
+        fighterController:setAsLocal(true);
+        fighterController:loadInputs(inputController);
+    end;
+
+    inputController:setContext(
+        fighterController and ContextEnums.InputControllerContexts.FighterOn
+        or ContextEnums.InputControllerContexts.Default
+    );
     self.currentFighter = fighterController;
-    fighterController:setAsLocal(true);
 
 end;
 --
@@ -190,6 +215,8 @@ type ClientSystem_fields = {
     knitControllers:{[string]:any};
     contextRoutes:{[string]:any};
     currentFighter:FighterController.FighterController_Instance?;
+    inputController:InputController.InputController_Instance;
+    descendantsDependencies:{[string]:any};
 };
 
 export type ClientSystem_Instance = ClientSystem_fields &

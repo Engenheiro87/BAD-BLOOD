@@ -5,4 +5,6 @@ return {
     
     InstanceSignal = "instanceSignal";
     LivingSignal = "livingSignal";
+
+    FighterSignal = "fighterSignal";
 }

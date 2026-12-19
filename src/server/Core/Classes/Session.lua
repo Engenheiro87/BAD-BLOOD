@@ -6,7 +6,6 @@ function Session.new() : Session_Instance
     local self = setmetatable({}, Session);
     
     self.timeStart = tick();
-    self.commandRouter = CommandRouter.new(self);
     
     return self;
 end;
@@ -33,7 +32,6 @@ end;
 
 type Session_fields = {
     timeStart:number;
-    commandRouter:CommandRouter.CommandRouter_Instance;
 };
 
 export type Session_Instance = Session_fields &

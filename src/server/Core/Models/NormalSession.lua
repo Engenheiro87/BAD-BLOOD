@@ -4,6 +4,8 @@ local Container = require("@CoreApp/Classes/Container")
 local Session = require("@CoreApp/Classes/Session")
 local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
 local Channel = require("@NetworkApp/Classes/Channel")
+local CommandRouter = require("@NetworkApp/Classes/CommandRouter")
+local CombatCR = require("@NetworkApp/Models/CombatCR")
 local PlayerObject = require("@PlayersApp/Classes/PlayerObject")
 local SignalNames = require("@Shared/Enums/SignalNames")
 local States = require("@Shared/Enums/States")
@@ -24,6 +26,9 @@ function NormalSession.new() : NormalSession_Instance
     );
     
     self.map = nil; -- TODO: set a map
+    self.commandRouters = {
+        combatCR = CombatCR.new();
+    };
 
     local fightersDirectory = 
         Container.createDirectory("Fighters", workspace);
@@ -171,6 +176,7 @@ end;
 type NormalSession_fields = {
     map:any;
     fighters:Container.Container_Instance;
+    commandRouters:{[string]:CommandRouter.CommandRouter_Instance};
 };
 
 export type NormalSession_Instance = NormalSession_fields &

@@ -1,3 +1,9 @@
+local TextChatService = game:GetService("TextChatService")
+local chatInputBarConfig = TextChatService:WaitForChild("ChatInputBarConfiguration")
+
+local UserInputService = game:GetService("UserInputService")
+
+local CombatControls = require("@ClientServices/Modules/Controls/CombatControls")
 local BindedAction = require("@Controllers/BindedAction")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local InputController = {};
@@ -8,8 +14,109 @@ function InputController.new() : InputController_Instance
     
     self.context = ContextEnums.InputControllerContexts.Default;
     self.bindedActions = {};
+    self.connections = {};
+
+    self:_init();
 
     return self;
+end;
+
+function InputController._init(self:InputController_Instance)
+
+    self:_connectEvents();
+    CombatControls.connect(self);
+
+end;
+
+function InputController._connectEvents(self:InputController_Instance)
+    local connections = self.connections;
+    
+    -- KEY CODE BASED INPUT
+    connections["inputBegan"] = UserInputService.InputBegan:Connect(function(inputObject: InputObject, processed: boolean)
+    
+        if processed or InputController.isFocusedOnChat() then
+            return;
+        end;
+    
+        local currentContext = self:getContext();
+        local actionList = self:getBindedActionsFromContext(
+            currentContext
+        );
+    
+        for _, action:BindedAction.BindedAction_Instance in actionList do
+    
+            local ignore = self:shouldIgnoreAction(
+                action, 
+                inputObject, 
+                "onStart", 
+                true
+            );
+    
+            if ignore then
+                continue;
+            end;
+    
+            task.spawn(function()
+                action:runStart();
+            end)
+            
+        end;
+        
+    end);
+    
+    connections["inputEnded"] = UserInputService.InputEnded:Connect(function(inputObject: InputObject, processed: boolean)
+    
+        if processed or InputController.isFocusedOnChat() then
+            return;
+        end;
+    
+        local currentContext = self:getContext();
+        local actionList = self:getBindedActionsFromContext(
+            currentContext
+        );
+    
+        for _, action:BindedAction.BindedAction_Instance in actionList do 
+    
+            local ignore = self:shouldIgnoreAction(
+                action, 
+                inputObject, 
+                "onEnd", 
+                false
+            );
+    
+            if ignore then
+                continue;
+            end;
+    
+            task.spawn(function()
+                action:runEnd();
+            end)
+            
+        end;
+        
+        
+    end);
+    
+end;
+
+function InputController.shouldIgnoreAction(
+        self:InputController_Instance,
+        action:BindedAction.BindedAction_Instance,
+        inputObject:InputObject, 
+        necessaryMethod:string,
+        considerCooldown:boolean
+    )
+    return
+        (considerCooldown and action:isOnCooldown()) or
+        not action:isInputConnected(inputObject) or
+        not action[necessaryMethod];
+end;
+
+function InputController.isFocusedOnChat()
+
+    return chatInputBarConfig.IsFocused or
+        UserInputService:GetFocusedTextBox()~=nil;
+
 end;
 
 function InputController.getBindedActionsFromContext(
@@ -20,31 +127,7 @@ function InputController.getBindedActionsFromContext(
 end;
 
 function InputController.setContext(self:InputController_Instance, newContext)
-
-    local oldContext = self:getContext();
-
-    if oldContext == newContext then
-        return;
-    end;
-    
-    local oldActions = self:getBindedActionsFromContext(oldContext);
-    local newActions = self:getBindedActionsFromContext(newContext);
-
-    self:setActionsEnabled(oldActions, false);
-    self:setActionsEnabled(newActions, true);
-
     self.context = newContext;
-
-end;
-
-function InputController.setActionsEnabled(
-        self:InputController_Instance, 
-        bindedList:{BindedAction.BindedAction_Instance}, 
-        enabled
-    )
-    for _, action:BindedAction.BindedAction_Instance in bindedList do
-        action:setEnabled(enabled);
-    end;
 end;
 
 function InputController.getContext(self:InputController_Instance)
@@ -64,7 +147,7 @@ function InputController.addActionToContexts(
     )
     for _, context in contexts do
 	    local bindedContexts = 
-		self:getBindedActionsFromContext(context);
+		    self:getBindedActionsFromContext(context);
 
 	    -- Adds the binded action to the context list
 	    table.insert(bindedContexts, bindedAction);
@@ -76,12 +159,12 @@ function InputController.removeActionFromContexts(self:InputController_Instance,
     for _, context in contexts do
 	    local bindedContexts = self:getBindedActionsFromContext(context);
 	    if not bindedContexts then
-		return;
+		    continue;
 	    end;
 
 	    local found = table.find(bindedContexts, bindedAction);
 	    if not found then
-		return;
+		    continue;
 	    end;
 	    table.remove(bindedContexts, found);
     end;
@@ -90,6 +173,7 @@ end;
 type InputController_fields = {
     context:any;
     bindedActions:{[any]:{[Enum.KeyCode]:BindedAction.BindedAction_Instance}};
+    connections:{[string]:RBXScriptConnection};
 };
 
 export type InputController_Instance = InputController_fields &

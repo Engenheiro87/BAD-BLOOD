@@ -47,6 +47,8 @@ end;
 
 function Fighter.attack(self:Fighter_Instance, moveId:number) : number
 
+    -- TODO: implement cooldown per move
+    -- instead of global
     if self:isOnCooldown() then
         return ResultIds.AttackResultIds.onCooldown;
     end;
@@ -118,6 +120,12 @@ function Fighter.serialize(self:Fighter_Instance)
     primitive.resistance = self.resistance;
     
     return primitive;
+end;
+
+function Fighter.take_damage(self:Fighter_Instance, damage)
+    local resistance = self.resistance;
+    damage = (1-resistance)*damage;
+    GameObject.take_damage(self, damage);
 end;
 
 type Fighter_fields = {

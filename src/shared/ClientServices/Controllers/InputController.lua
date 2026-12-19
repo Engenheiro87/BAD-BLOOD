@@ -9,12 +9,13 @@ local ContextEnums = require("@Shared/Enums/ContextEnums")
 local InputController = {};
 InputController.__index = InputController;
 
-function InputController.new() : InputController_Instance
+function InputController.new(dependencies) : InputController_Instance
     local self = setmetatable({}, InputController);
     
     self.context = ContextEnums.InputControllerContexts.Default;
     self.bindedActions = {};
     self.connections = {};
+    self.dependencies = dependencies;
 
     self:_init();
 
@@ -24,7 +25,7 @@ end;
 function InputController._init(self:InputController_Instance)
 
     self:_connectEvents();
-    CombatControls.connect(self);
+    CombatControls.connect(self, self.dependencies);
 
 end;
 
@@ -174,6 +175,7 @@ type InputController_fields = {
     context:any;
     bindedActions:{[any]:{[Enum.KeyCode]:BindedAction.BindedAction_Instance}};
     connections:{[string]:RBXScriptConnection};
+    dependencies:{any};
 };
 
 export type InputController_Instance = InputController_fields &

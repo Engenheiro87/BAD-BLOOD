@@ -1,9 +1,3 @@
-local ContextEnums = require("@Shared/Enums/ContextEnums")
-local SignalNames = require("@Shared/Enums/SignalNames")
-local types = require("@Shared/Enums/types")
-local KeybindsLibrary = require("@Shared/Libraries/KeybindsLibrary")
-local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
-local PythonImported = require("@Shared/Systems/PythonImported")
 local FighterController = {};
 FighterController.__index = FighterController;
 
@@ -42,18 +36,6 @@ function FighterController.setAsLocal(self:FighterController_Instance, isLocal:b
         -- Set indicators or start UI
         -- based on this controller.
     end;
-end;
-
-function FighterController.loadInputs(self:FighterController_Instance, inputController)
-
-    print("loading fighter inputs... fighter =", self);
-    
-end;
-
-function FighterController.unloadInputs(self:FighterController_Instance, inputController)
-
-    print("unloading fighter inputs... fighter =", self);
-    
 end;
 
 function FighterController.setHealth(self:FighterController_Instance, newHealth)

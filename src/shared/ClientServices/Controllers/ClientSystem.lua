@@ -4,14 +4,11 @@ local ControllerRegistry = require("@ClientUtils/ControllerRegistry");
 local SessionController = require("@Controllers/SessionController")
 local Knit = require("@Packages/Knit")
 local ControllerFactory = require("@ClientUtils/ControllerFactory");
-local BindedAction = require("@Controllers/BindedAction")
 local FighterController = require("@Controllers/FighterController")
 local InputController = require("@Controllers/InputController")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local SignalNames = require("@Shared/Enums/SignalNames")
 local types = require("@Shared/Enums/types")
-local KeybindsLibrary = require("@Shared/Libraries/KeybindsLibrary")
-local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
 local ClientSystem = {};
 ClientSystem.__index = ClientSystem;
 
@@ -24,12 +21,11 @@ function ClientSystem.new() : ClientSystem_Instance
     self.knitControllers = {
         NetworkController = Knit.GetController("NetworkController");
     }
-    self.inputController = InputController.new();
     self.descendantsDependencies = {
         knitControllers = self.knitControllers;
         inputController = self.inputController;
     };
-
+    self.inputController = InputController.new(self.descendantsDependencies);
     self.signalRoutes = {
         [SignalNames.SessionSnapshot] = self.onSessionSnapshot;
         [SignalNames.InstanceSignal] = self.onInstanceSignal;

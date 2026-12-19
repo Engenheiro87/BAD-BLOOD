@@ -1,3 +1,4 @@
+local Fighter = require("@CombatApp/Classes/Fighter")
 local CommandRouter = require("@NetworkApp/Classes/CommandRouter")
 local PlayerObject = require("@PlayersApp/Classes/PlayerObject")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
@@ -34,8 +35,18 @@ function CombatCR.onFighterStrike(
         player:PlayerObject.PlayerObject_Instance, 
         json
     )
-    print("received strike request, player =", player, " json =", json);
-    return 67;
+
+    local fighter:Fighter.Fighter_Instance? = player.fighter;
+    local moveId = json.moveId;
+    if not fighter then
+        warn("Player \""..player.name.."\" has no fighter instance associated with it.");
+        return;
+    elseif not moveId then
+        warn("onFighterStrike call didn't provide a moveId. Json =", json);
+        return;
+    end;
+    
+    return fighter:attack(moveId);
 end;
 
 type CombatCR_fields = {};

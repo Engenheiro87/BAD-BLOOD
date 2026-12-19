@@ -1,6 +1,8 @@
 local BindedAction = require("@Controllers/BindedAction")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
+local ResultIds = require("@Shared/Enums/ResultIds")
 local SignalNames = require("@Shared/Enums/SignalNames")
+local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
 local CombatControls = {};
 
 function CombatControls.connect(
@@ -26,11 +28,18 @@ function CombatControls.connectPunch(
                 {
                     context = ContextEnums.FighterStrike,
                     json = {
-                        move = "punch";
+                        moveId = MoveLibrary.MOVES.Punch;
                     }
                 }
-            ):andThen(function(answer)
-                print("after punch, client got answer = ", answer);
+            ):andThen(function(resultId)
+                if resultId == ResultIds.AttackResultIds.onCooldown then
+                    print("COOLDOWN!");
+                    return;
+                elseif resultId ~= ResultIds.AttackResultIds.success then
+                    print("Something went wrong. Result ID =", resultId);
+                    return;
+                end;
+                print("SUCESS ON PUNCH!");
             end)
         end;
         cooldown = 2;

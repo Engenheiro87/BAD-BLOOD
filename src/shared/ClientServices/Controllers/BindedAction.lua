@@ -14,7 +14,14 @@ function BindedAction.new(params:bindedParams) : BindedAction_Instance
     return self;
 end;
 
-function BindedAction.runStart(self:BindedAction_Instance)
+function BindedAction.registerCall(self:BindedAction_Instance)
+    self.lastCall = tick();
+end;
+
+function BindedAction.runStart(self:BindedAction_Instance, omitCall:boolean?)
+    if not omitCall then
+	    self:registerCall();
+    end;
     local method = self.onStart;
     if method then
         method();

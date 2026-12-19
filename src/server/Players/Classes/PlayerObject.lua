@@ -82,7 +82,7 @@ function PlayerObject.setFighterObject(self:PlayerObject_Instance, fighter)
         playerChannel:fire_client(
             userId,
             {
-                context = ContextEnums.fighterAddedOrRemoved,
+                context = ContextEnums.setLocalFighter,
                 json = {
                     fighterId = fighter and fighter.id;
                 }

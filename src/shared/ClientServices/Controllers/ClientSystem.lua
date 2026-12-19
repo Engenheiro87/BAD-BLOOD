@@ -10,6 +10,8 @@ local InputController = require("@Controllers/InputController")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local SignalNames = require("@Shared/Enums/SignalNames")
 local types = require("@Shared/Enums/types")
+local KeybindsLibrary = require("@Shared/Libraries/KeybindsLibrary")
+local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
 local ClientSystem = {};
 ClientSystem.__index = ClientSystem;
 
@@ -17,8 +19,8 @@ function ClientSystem.new() : ClientSystem_Instance
     local self = setmetatable({}, ClientSystem);
     
     self.session = nil;
-    self.currentFighter = nil;
     self.localPlayer = Players.LocalPlayer;
+    self.localFighter = nil;
     self.knitControllers = {
         NetworkController = Knit.GetController("NetworkController");
     }
@@ -39,7 +41,7 @@ function ClientSystem.new() : ClientSystem_Instance
         [ContextEnums.InstanceDestroyed] = self.onInstanceDestroyed;
         [ContextEnums.BeingDamage] = self.onBeingDamaged;
         [ContextEnums.BeingDeath] = self.onBeingDeath;
-        [ContextEnums.fighterAddedOrRemoved] = self.onFighterAddedRemoved;
+        [ContextEnums.setLocalFighter] = self.setLocalFighter;
     }
     
     return self;
@@ -107,6 +109,7 @@ ClientSystem.onPlayerSignal = ClientSystem.routeToContext;
 function ClientSystem.onInstanceCreated(self:ClientSystem_Instance, json)
     
     local session = self.session;
+    -- TODO: Improve parenting system by "deserializing"
     if json._type == types.Fighter then
         session:addFighter(
             json.id, 
@@ -127,6 +130,7 @@ function ClientSystem.onInstanceDestroyed(self:ClientSystem_Instance, json)
         controller:destroy();
     end;
 
+    -- TODO: improve destroying system too
     if _type == types.Fighter then
         self.session:removeFighter(id);
     end;
@@ -160,7 +164,7 @@ function ClientSystem.onBeingDeath(self:ClientSystem_Instance, json)
     
 end;
 
-function ClientSystem.onFighterAddedRemoved(self:ClientSystem_Instance, json)
+function ClientSystem.setLocalFighter(self:ClientSystem_Instance, json)
 
     local fighterId = json.fighterId;
     local fighterController = fighterId and ControllerRegistry.get(
@@ -186,24 +190,23 @@ function ClientSystem.setLocalFighterController(self:ClientSystem_Instance, figh
 
     local inputController = self.inputController;
     local previousFighter:FighterController.FighterController_Instance? = 
-        self.currentFighter;
+        self.localFighter;
     
     -- cleans previous fighter
     if previousFighter then
-        previousFighter:unloadInputs(inputController);
+        previousFighter:setAsLocal(false);
     end
 
     -- starts new one
     if fighterController then
         fighterController:setAsLocal(true);
-        fighterController:loadInputs(inputController);
     end;
 
     inputController:setContext(
         fighterController and ContextEnums.InputControllerContexts.FighterOn
         or ContextEnums.InputControllerContexts.Default
     );
-    self.currentFighter = fighterController;
+    self.localFighter = fighterController;
 
 end;
 --
@@ -214,7 +217,7 @@ type ClientSystem_fields = {
     signalRoutes:{[any]:(any)->(any)};
     knitControllers:{[string]:any};
     contextRoutes:{[string]:any};
-    currentFighter:FighterController.FighterController_Instance?;
+    localFighter:FighterController.FighterController_Instance?;
     inputController:InputController.InputController_Instance;
     descendantsDependencies:{[string]:any};
 };

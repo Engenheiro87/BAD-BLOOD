@@ -15,6 +15,9 @@ return {
     InstanceStateChanged = 6;
 
     -- Player
-    fighterAddedOrRemoved = 7;
+    setLocalFighter = 7;
+
+    -- Combat
+    FighterStrike = 8;
 
 }

@@ -92,9 +92,9 @@ function GameObject.take_damage(self:GameObject_Instance, damage:number)
     end;
 end;
 
-function GameObject.setState(self:GameObject_Instance, new_state:number)
+function GameObject.setState(self:GameObject_Instance, new_state:number, ...)
 
-    StateClass.setState(self, new_state);
+    StateClass.setState(self, new_state, ...);
 
     local instanceSignal = self.instance_channel;
     local reStates = self:getAutomaticReStates();
@@ -103,7 +103,11 @@ function GameObject.setState(self:GameObject_Instance, new_state:number)
     if instanceSignal then
 	    instanceSignal:fire({
             context = ContextEnums.InstanceStateChanged,
-            json = self:serialize();
+            json = {
+                _type = self._type;
+                id = self.id;
+                state = new_state;
+            }
 	    });
     end;
 

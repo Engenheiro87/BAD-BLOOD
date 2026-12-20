@@ -1,10 +1,11 @@
 local StateClass = {};
 StateClass.__index = StateClass;
 
-function StateClass.new(defaultState) : StateClass_Instance
+function StateClass.new(defaultState, stateRoutes) : StateClass_Instance
     local self = setmetatable({}, StateClass);
     
     self.state = defaultState;
+    self.stateRoutes = stateRoutes;
     
     return self;
 end;
@@ -15,10 +16,23 @@ function StateClass.getState(self:StateClass_Instance)
     
 end;
 
-function StateClass.setState(self:StateClass_Instance, newState)
+function StateClass.setState(self:StateClass_Instance, newState, ...)
 
     self.state = newState;
+    self:routeFromState(newState, ...);
     
+end;
+
+function StateClass.routeFromState(self:StateClass_Instance, state, ...) : ()
+    local stateRoutes = self.stateRoutes;
+    if not stateRoutes then
+        return;
+    end;
+    local routedMethod = stateRoutes[state];
+    if not routedMethod then
+        return;
+    end;
+    routedMethod(self, ...);
 end;
 
 function StateClass.getStateEnum(self:StateClass_Instance)
@@ -30,7 +44,8 @@ end;
 
 
 type StateClass_fields = {
-    state:any
+    state:any;
+    stateRoutes:{[any]:(self:StateClass_Instance)->()}?
 };
 
 export type StateClass_Instance = StateClass_fields &

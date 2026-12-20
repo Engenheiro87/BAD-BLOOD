@@ -1,7 +1,8 @@
+local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
 return {
     COMBAT = {
-        punch = 91999488560225;
-        lowKick = 92314087413386;
-        highKick = 85686800250663;
+        [MoveLibrary.MOVES.Punch] = 91999488560225;
+        [MoveLibrary.MOVES.LowKick] = 92314087413386;
+        [MoveLibrary.MOVES.HighKick] = 85686800250663;
     }
 }

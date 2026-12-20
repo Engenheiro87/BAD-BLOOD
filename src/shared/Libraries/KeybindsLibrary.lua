@@ -1,19 +1,30 @@
 local types = require("@Shared/Enums/types")
+local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
 local controllingTypes = types.ControllingTypes;
 return {
     
     CombatControls = {
-        punch = {
-            [controllingTypes.keyboard] = Enum.KeyCode.MouseLeftButton;
-            [controllingTypes.gamepad] = Enum.KeyCode.ButtonR2;
+        [MoveLibrary.MOVES.Punch] = {
+            keyCodes = {
+                [controllingTypes.keyboard] = Enum.KeyCode.MouseLeftButton;
+                [controllingTypes.gamepad] = Enum.KeyCode.ButtonR2;
+            };
+            inputTypes = {
+                Enum.UserInputType.MouseButton1;
+                Enum.UserInputType.Touch;
+            };
         };
-        lowKick = {
-            [controllingTypes.keyboard] = Enum.KeyCode.E;
-            [controllingTypes.gamepad] = Enum.KeyCode.ButtonB;
+        [MoveLibrary.MOVES.LowKick] = {
+            keyCodes = {
+                [controllingTypes.keyboard] = Enum.KeyCode.E;
+                [controllingTypes.gamepad] = Enum.KeyCode.ButtonB;
+            };
         };
-        highKick = {
-            [controllingTypes.keyboard] = Enum.KeyCode.Q;
-            [controllingTypes.gamepad] = Enum.KeyCode.ButtonY;
+        [MoveLibrary.MOVES.HighKick] = {
+            keyCodes = {
+                [controllingTypes.keyboard] = Enum.KeyCode.Q;
+                [controllingTypes.gamepad] = Enum.KeyCode.ButtonY;
+            }
         }
     }
 

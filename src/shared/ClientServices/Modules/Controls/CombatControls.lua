@@ -3,10 +3,10 @@ local BindedAction = require("@Controllers/BindedAction")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local ResultIds = require("@Shared/Enums/ResultIds")
 local SignalNames = require("@Shared/Enums/SignalNames")
-local types = require("@Shared/Enums/types")
 local AnimationLibrary = require("@Shared/Libraries/AnimationLibrary")
 local KeybindsLibrary = require("@Shared/Libraries/KeybindsLibrary")
 local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
+local PythonImported = require("@Shared/Systems/PythonImported")
 local CombatControls = {};
 
 function CombatControls.connect(
@@ -21,35 +21,35 @@ function CombatControls.connect(
     
 end;
 
-function CombatControls.connectPunch(
-    inputController,
-    dependencies
-)
+function CombatControls.connectMove(moveId, inputController, dependencies)
+
     local networkController = dependencies.knitControllers.NetworkController;
     local getLocalFighter:()->(any) = dependencies.getLocalFighter;
-    local moveKey = MoveLibrary.MOVES.Punch;
-    local moveData = MoveLibrary.MoveData[moveKey];
+    local moveData = MoveLibrary.MoveData[moveId];
+
+    local keyCodes = KeybindsLibrary.CombatControls[moveId].keyCodes;
+    local inputTypes = KeybindsLibrary.CombatControls[moveId].inputTypes;
 
     local action = BindedAction.new({
         onStart = function()
             local fighter = getLocalFighter();
             if not fighter then
-                warn("Punch command ran without local fighter controller.");
+                warn("Strike command ran without local fighter controller.");
                 return;
             end;
-            local punchAnim = AnimationHandler.getOrCreateFromController(
+            local moveAnimation = AnimationHandler.getOrCreateFromController(
                 fighter,
-                AnimationLibrary.COMBAT.punch
+                AnimationLibrary.COMBAT[moveId]
             );
 
-            punchAnim:Play();
+            moveAnimation:Play();
 
             networkController:call_channel(
                 SignalNames.FighterSignal,
                 {
                     context = ContextEnums.FighterStrike,
                     json = {
-                        moveId = MoveLibrary.MOVES.Punch;
+                        moveId = moveId;
                     }
                 }
             ):andThen(function(resultId)
@@ -60,15 +60,8 @@ function CombatControls.connectPunch(
             end);
         end;
         cooldown = moveData.cooldownTime; 
-        keyCodes = {
-            KeybindsLibrary.CombatControls.punch[
-                types.ControllingTypes.gamepad
-            ];
-        };
-        inputTypes = {
-            Enum.UserInputType.Touch,
-            Enum.UserInputType.MouseButton1;
-        }
+        keyCodes = PythonImported.get_values(keyCodes);
+        inputTypes = inputTypes and PythonImported.get_values(inputTypes);
     });
 
     inputController:addActionToContexts(
@@ -76,6 +69,21 @@ function CombatControls.connectPunch(
             ContextEnums.InputControllerContexts.FighterOn
         },
         action
+    );
+
+    return action;
+    
+end;
+
+function CombatControls.connectPunch(
+    inputController,
+    dependencies
+)
+    
+    return CombatControls.connectMove(
+        MoveLibrary.MOVES.Punch, 
+        inputController, 
+        dependencies
     );
     
 end;
@@ -84,56 +92,10 @@ function CombatControls.connectLowKick(
     inputController,
     dependencies
 )
-    local networkController = dependencies.knitControllers.NetworkController;
-    local getLocalFighter:()->(any) = dependencies.getLocalFighter;
-    local moveKey = MoveLibrary.MOVES.LowKick;
-    local moveData = MoveLibrary.MoveData[moveKey];
-
-    local action = BindedAction.new({
-        onStart = function()
-            local fighter = getLocalFighter();
-            if not fighter then
-                warn("Punch command ran without local fighter controller.");
-                return;
-            end;
-            local lowKickAnim = AnimationHandler.getOrCreateFromController(
-                fighter,
-                AnimationLibrary.COMBAT.lowKick
-            );
-
-            lowKickAnim:Play();
-
-            networkController:call_channel(
-                SignalNames.FighterSignal,
-                {
-                    context = ContextEnums.FighterStrike,
-                    json = {
-                        moveId = MoveLibrary.MOVES.LowKick;
-                    }
-                }
-            ):andThen(function(resultId)
-                if resultId ~= ResultIds.AttackResultIds.success then
-                    warn("Something went wrong while attacking. Result ID =", resultId);
-                    return;
-                end;
-            end);
-        end;
-        cooldown = moveData.cooldownTime; 
-        keyCodes = {
-            KeybindsLibrary.CombatControls.lowKick[
-                types.ControllingTypes.gamepad
-            ];
-            KeybindsLibrary.CombatControls.lowKick[
-                types.ControllingTypes.keyboard
-            ];
-        };
-    });
-
-    inputController:addActionToContexts(
-        {
-            ContextEnums.InputControllerContexts.FighterOn
-        },
-        action
+    return CombatControls.connectMove(
+        MoveLibrary.MOVES.LowKick, 
+        inputController, 
+        dependencies
     );
     
 end;
@@ -142,56 +104,10 @@ function CombatControls.connectHighKick(
     inputController,
     dependencies
 )
-    local networkController = dependencies.knitControllers.NetworkController;
-    local getLocalFighter:()->(any) = dependencies.getLocalFighter;
-    local moveKey = MoveLibrary.MOVES.HighKick;
-    local moveData = MoveLibrary.MoveData[moveKey];
-
-    local action = BindedAction.new({
-        onStart = function()
-            local fighter = getLocalFighter();
-            if not fighter then
-                warn("Punch command ran without local fighter controller.");
-                return;
-            end;
-            local highKickAnim = AnimationHandler.getOrCreateFromController(
-                fighter,
-                AnimationLibrary.COMBAT.highKick
-            );
-
-            highKickAnim:Play();
-
-            networkController:call_channel(
-                SignalNames.FighterSignal,
-                {
-                    context = ContextEnums.FighterStrike,
-                    json = {
-                        moveId = moveKey;
-                    }
-                }
-            ):andThen(function(resultId)
-                if resultId ~= ResultIds.AttackResultIds.success then
-                    warn("Something went wrong while attacking. Result ID =", resultId);
-                    return;
-                end;
-            end);
-        end;
-        cooldown = moveData.cooldownTime; 
-        keyCodes = {
-            KeybindsLibrary.CombatControls.highKick[
-                types.ControllingTypes.gamepad
-            ];
-            KeybindsLibrary.CombatControls.highKick[
-                types.ControllingTypes.keyboard
-            ];
-        };
-    });
-
-    inputController:addActionToContexts(
-        {
-            ContextEnums.InputControllerContexts.FighterOn
-        },
-        action
+    return CombatControls.connectMove(
+        MoveLibrary.MOVES.HighKick, 
+        inputController, 
+        dependencies
     );
     
 end;

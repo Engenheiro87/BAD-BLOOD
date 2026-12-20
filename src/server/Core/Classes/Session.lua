@@ -1,4 +1,3 @@
-local CommandRouter = require("@NetworkApp/Classes/CommandRouter")
 local Session = {};
 Session.__index = Session;
 

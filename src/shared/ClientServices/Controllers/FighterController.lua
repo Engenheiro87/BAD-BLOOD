@@ -1,4 +1,5 @@
 local AnimationHandler = require("@ClientServices/Modules/Handlers/AnimationHandler")
+local States = require("@Shared/Enums/States")
 local FighterController = {};
 FighterController.__index = FighterController;
 
@@ -15,6 +16,7 @@ function FighterController.new(json, createFunction, sessionProperties) : Fighte
     self.max_health = json.max_health;
 
     -- Fighter attributes
+    self.enabled = json.enabled;
     self.userId = json.userId;
     self.power = json.power;
     self.resistance = json.resistance;
@@ -26,6 +28,27 @@ function FighterController.new(json, createFunction, sessionProperties) : Fighte
     self.animations = {};
     
     return self;
+end;
+
+function FighterController.canAttack(self:FighterController_Instance) : (boolean)
+    return self:getEnabled() and 
+        self:getState()==States.fighterStates.Idle;
+end;
+
+function FighterController.setEnabled(self:FighterController_Instance, enabled)
+    self.enabled = enabled;
+end;
+
+function FighterController.getEnabled(self:FighterController_Instance)
+    return self.enabled;
+end;
+
+function FighterController.setState(self:FighterController_Instance, newState) : ()
+    self.state = newState;
+end;
+
+function FighterController.getState(self:FighterController_Instance) : (any)
+    return self.state;
 end;
 
 function FighterController.setAsLocal(self:FighterController_Instance, isLocal:boolean)
@@ -54,6 +77,7 @@ function FighterController.destroy(self:FighterController_Instance)
 end;
 
 type FighterController_fields = {
+    enabled:boolean;
     model:Model;
     variant:any;
     state:any;

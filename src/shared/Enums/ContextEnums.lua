@@ -20,4 +20,7 @@ return {
     -- Combat
     FighterStrike = 8;
 
+    -- General
+    SetEnabled = 9;
+
 }

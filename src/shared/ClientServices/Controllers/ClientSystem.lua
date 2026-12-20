@@ -34,13 +34,16 @@ function ClientSystem.new() : ClientSystem_Instance
         [SignalNames.InstanceSignal] = self.onInstanceSignal;
         [SignalNames.LivingSignal] = self.onLivingSignal;
         [SignalNames.PlayerSignal] = self.onPlayerSignal;
+        [SignalNames.FighterSignal] = self.onFighterSignal;
     };
     self.contextRoutes = {
         [ContextEnums.InstanceCreated] = self.onInstanceCreated;
         [ContextEnums.InstanceDestroyed] = self.onInstanceDestroyed;
+        [ContextEnums.InstanceStateChanged] = self.onObjectStateChanged;
         [ContextEnums.BeingDamage] = self.onBeingDamaged;
         [ContextEnums.BeingDeath] = self.onBeingDeath;
         [ContextEnums.setLocalFighter] = self.setLocalFighter;
+        [ContextEnums.SetEnabled] = self.setControllerEnabled;
     }
     
     return self;
@@ -101,6 +104,7 @@ end;
 ClientSystem.onInstanceSignal = ClientSystem.routeToContext;
 ClientSystem.onLivingSignal = ClientSystem.routeToContext;
 ClientSystem.onPlayerSignal = ClientSystem.routeToContext;
+ClientSystem.onFighterSignal = ClientSystem.routeToContext;
 
 --
 
@@ -135,6 +139,27 @@ function ClientSystem.onInstanceDestroyed(self:ClientSystem_Instance, json)
     end;
 
 
+end;
+
+function ClientSystem.onObjectStateChanged(self:ClientSystem_Instance, json) : ()
+    local id = json.id;
+    local _type = json._type;
+    local newState = json.state;
+    local controller = ControllerRegistry.get(
+        _type,
+        id
+    );
+    if not controller then
+        warn("[SET CONTROLLER STATE]: Couldn't find controller with _type=", _type, " and id =", id);
+        return;
+    end;
+
+    if not controller['setState'] then
+        warn("[SET CONTROLLER STATE]: Controller doesn't have method 'setState', _type =", _type);
+        return;
+    end;
+
+    controller:setState(newState);
 end;
 
 function ClientSystem.onBeingDamaged(self:ClientSystem_Instance, json)
@@ -180,6 +205,28 @@ function ClientSystem.setLocalFighter(self:ClientSystem_Instance, json)
 
     self:setLocalFighterController(fighterController);
 
+end;
+
+function ClientSystem.setControllerEnabled(self:ClientSystem_Instance, json)
+    local controllerId = json.id;
+    local controllerType = json._type;
+    local enabled = json.enabled;
+    if enabled == nil then
+        return;
+    end;
+    local controller = ControllerRegistry.get(
+        controllerType,
+        controllerId
+    );
+    if not controller then
+        warn("[SET CONTROLLER ENABLED]: Couldn't find controller with _type ="..controllerType.." and id ="..controllerId);
+        return;
+    end;
+    if not controller['setEnabled'] then
+        warn("[SET CONTROLLER ENABLED]: Controller doesn't have 'setEnabled' method. type =", controllerType);
+        return;
+    end;
+    controller:setEnabled(enabled);
 end;
 
 --

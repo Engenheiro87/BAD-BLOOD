@@ -1,6 +1,8 @@
 return {
     fighterStates = {
-        Idle = 0;    
+        Idle = 0;
+        Attacking = 1;
+        Stunned = 2;
     };
     playerStates = {
         Loading = 0;

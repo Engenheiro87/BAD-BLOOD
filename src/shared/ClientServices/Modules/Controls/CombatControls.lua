@@ -6,6 +6,7 @@ local SignalNames = require("@Shared/Enums/SignalNames")
 local AnimationLibrary = require("@Shared/Libraries/AnimationLibrary")
 local KeybindsLibrary = require("@Shared/Libraries/KeybindsLibrary")
 local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
+local States = require("@Shared/Enums/States");
 local PythonImported = require("@Shared/Systems/PythonImported")
 local CombatControls = {};
 
@@ -25,18 +26,18 @@ function CombatControls.connectMove(moveId, inputController, dependencies)
 
     local networkController = dependencies.knitControllers.NetworkController;
     local getLocalFighter:()->(any) = dependencies.getLocalFighter;
-    local moveData = MoveLibrary.MoveData[moveId];
 
     local keyCodes = KeybindsLibrary.CombatControls[moveId].keyCodes;
     local inputTypes = KeybindsLibrary.CombatControls[moveId].inputTypes;
 
     local action = BindedAction.new({
-        onStart = function()
+        onStart = function(setCooldownEndTime)
             local fighter = getLocalFighter();
             if not fighter then
                 warn("Strike command ran without local fighter controller.");
                 return;
             end;
+	        fighter:setState(States.fighterStates.Attacking);
             local moveAnimation = AnimationHandler.getOrCreateFromController(
                 fighter,
                 AnimationLibrary.COMBAT[moveId]
@@ -52,14 +53,21 @@ function CombatControls.connectMove(moveId, inputController, dependencies)
                         moveId = moveId;
                     }
                 }
-            ):andThen(function(resultId)
+            ):andThen(function(resultId, cooldownEndTime:number?)
                 if resultId ~= ResultIds.AttackResultIds.success then
+		            -- correction (server declined)
+		            fighter:setState(States.fighterStates.Idle);
+                    moveAnimation:Stop();
                     warn("Something went wrong while attacking. Result ID =", resultId);
                     return;
                 end;
+                setCooldownEndTime(cooldownEndTime);
             end);
         end;
-        cooldown = moveData.cooldownTime; 
+        preValidation = function()
+            local fighter = getLocalFighter();
+            return fighter and fighter:canAttack();
+        end;
         keyCodes = PythonImported.get_values(keyCodes);
         inputTypes = inputTypes and PythonImported.get_values(inputTypes);
     });

@@ -7,24 +7,26 @@ function BindedAction.new(params:bindedParams) : BindedAction_Instance
     self.onStart = params.onStart;
     self.onEnd = params.onEnd;
     self.cooldown = params.cooldown;
+    self.cooldownEnd = 0;
     self.lastCall = 0;
     self.connectedKeyCodes = params.keyCodes or {};
     self.connectedInputTypes = params.inputTypes or {};
+    self.preValidation = params.preValidation;
 
     return self;
 end;
 
-function BindedAction.registerCall(self:BindedAction_Instance)
-    self.lastCall = tick();
+function BindedAction.setCooldownEndTime(self:BindedAction_Instance, endTime)
+    self.cooldownEnd = endTime;
 end;
 
-function BindedAction.runStart(self:BindedAction_Instance, omitCall:boolean?)
-    if not omitCall then
-	    self:registerCall();
-    end;
+function BindedAction.runStart(self:BindedAction_Instance)
     local method = self.onStart;
+    local function setCooldownTime(cTime)
+	    self:setCooldownEndTime(cTime);
+    end;
     if method then
-        method();
+        method(setCooldownTime);
     end;
 end;
 
@@ -72,15 +74,15 @@ function BindedAction.removeInputType(self:BindedAction_Instance, inputType:Enum
 end;
 
 function BindedAction.isOnCooldown(self:BindedAction_Instance)
-    local cooldown = self.cooldown;
-    local lastCall = self.lastCall or 0;
-    return cooldown and tick()-lastCall<=cooldown;
+    local cooldownEndTime = self.cooldownEnd;
+    return workspace:GetServerTimeNow()<=cooldownEndTime;
 end;
 
 export type bindedParams = {
     onStart:(any)->(any)?;
     onEnd:(any)->(any)?;
     cooldown:number?;
+    preValidation:()->(boolean)?;
     keyCodes:{Enum.KeyCode}?;
     inputTypes:{Enum.UserInputType}?;
 }
@@ -92,6 +94,8 @@ type BindedAction_fields = {
     lastCall:number;
     connectedKeyCodes:{Enum.KeyCode};
     connectedInputTypes:{Enum.UserInputType};
+    preValidation:()->(boolean)?;
+    cooldownEnd:number;
 };
 
 export type BindedAction_Instance = BindedAction_fields &

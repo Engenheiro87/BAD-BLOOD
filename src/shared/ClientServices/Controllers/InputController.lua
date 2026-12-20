@@ -107,10 +107,12 @@ function InputController.shouldIgnoreAction(
         necessaryMethod:string,
         considerCooldown:boolean
     )
+    local preValidation = action.preValidation;
     return
         (considerCooldown and action:isOnCooldown()) or
         not action:isInputConnected(inputObject) or
-        not action[necessaryMethod];
+        not action[necessaryMethod] or
+        (preValidation and not preValidation());
 end;
 
 function InputController.isFocusedOnChat()

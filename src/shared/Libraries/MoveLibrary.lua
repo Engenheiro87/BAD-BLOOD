@@ -44,8 +44,8 @@ return {
         };
         
         [MOVES.HighKick] = {
-            windUpTime = .3;
-            damageWindowDuration = .35;
+            windUpTime = .2;
+            damageWindowDuration = .2;
             recoilTime = .32;
             range = Constraints.ATTACK_RANGES.longRange;
             hitboxHeight = Constraints.ATTACK_HEIGHTS.punchHeight;
@@ -54,9 +54,9 @@ return {
         };
 
         [MOVES.LowKick] = {
-            windUpTime = .2;
+            windUpTime = .13;
             damageWindowDuration = .25;
-            recoilTime = .2;
+            recoilTime = .4;
             range = Constraints.ATTACK_RANGES.mediumRange;
             hitboxHeight = Constraints.ATTACK_HEIGHTS.lowKickHeight;
             hitboxOrientation = HITBOX_ORIENTATIONS.front;

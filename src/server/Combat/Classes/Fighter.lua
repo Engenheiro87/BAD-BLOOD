@@ -38,20 +38,40 @@ function Fighter.new(model, power, resistance) : Fighter_Instance
     self.lastMoveTime = 0;
     self.moveCooldowns = {};
     self.hitbox = nil;
+    self.actionVersion = 0;
+    self.stunToken = 0;
 
     self:init();
     
     return self;
 end;
 
+function Fighter.bumpActionVersion(self:Fighter_Instance) : (number)
+    self.actionVersion+=1;
+    return self.actionVersion;
+end;
+
 function Fighter.onStunned(self:Fighter_Instance, duration) : ()
+    self.stunToken+=1;
+    local myStunToken = self.stunToken;
+    self:bumpActionVersion();
+
     local humanoid:Humanoid? = self:get_humanoid();
     if humanoid then
         humanoid.PlatformStand = true;
     end;
     task.delay(duration, function()
-        humanoid.PlatformStand = false;
-        self:setState(FIGHTER_STATES.Idle);
+        if self.stunToken ~= myStunToken then
+            return;
+        end;
+
+        if humanoid then
+            humanoid.PlatformStand = false;
+        end;
+
+        if self:getState()==FIGHTER_STATES.Stunned then
+            self:setState(FIGHTER_STATES.Idle);
+        end;
     end);
 end;
 
@@ -105,6 +125,8 @@ function Fighter.block(self:Fighter_Instance, moveId)
         return ResultIds.AttackResultIds.unknownMove;
     end;
 
+    local myActionVersion = self:bumpActionVersion();
+
     self:setState(FIGHTER_STATES.Blocking);
     local moveStart = workspace:GetServerTimeNow();
     local cooldownEndTime = 
@@ -117,12 +139,24 @@ function Fighter.block(self:Fighter_Instance, moveId)
     self.lastMoveId = moveId;
     self.lastMoveTime = moveStart;
     self:setCooldown(moveId, cooldownEndTime);
-        
+
+    local function stillThis() : (boolean)
+        return self.actionVersion == myActionVersion and
+            self:getState()==FIGHTER_STATES.Blocking;
+    end;
     task.delay(moveData.windUpTime, function()
+        if not stillThis() then
+            return;
+        end;
         self:setResistance(moveData.resistance);
         task.wait(moveData.blockWindowDuration);
+        -- if they get damaged here, we still need
+        -- to reset the resistance.
         self:setResistance(0);
         task.wait(moveData.recoilTime);
+        if not stillThis() then
+            return;
+        end;
         self:setState(FIGHTER_STATES.Idle);
     end);
 
@@ -149,6 +183,7 @@ function Fighter.attack(self:Fighter_Instance, moveId:number) : number
     end;
 
     self:setState(FIGHTER_STATES.Attacking);
+    local myActionVersion = self:bumpActionVersion();
     local moveStart = workspace:GetServerTimeNow();
     local cooldownEndTime = moveStart+(moveData.cooldownTime or 0);
 
@@ -167,8 +202,18 @@ function Fighter.attack(self:Fighter_Instance, moveId:number) : number
     );
         
     task.delay(moveData.windUpTime, function()
+        -- if they get damaged during windup
+        if (self.actionVersion ~= myActionVersion or 
+            self:getState() ~= FIGHTER_STATES.Attacking) then
+            return;
+        end
         hitbox:activate(moveData.damageWindowDuration, {damage = self.power});
         task.wait(moveData.damageWindowDuration+moveData.recoilTime);
+        -- if they get damaged during hitbox
+        if (self.actionVersion ~= myActionVersion or 
+            self:getState() ~= FIGHTER_STATES.Attacking) then
+            return;
+        end
         self:setState(FIGHTER_STATES.Idle);
     end);
 
@@ -241,6 +286,8 @@ type Fighter_fields = {
     lastMoveId:number?;
     lastMoveTime:number;
     moveCooldowns:{[any]:number};
+    actionVersion:number;
+    stunToken:number;
 };
 
 export type Fighter_Instance = Fighter_fields &

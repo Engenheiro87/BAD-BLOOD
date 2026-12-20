@@ -1,3 +1,4 @@
+local AnimationHandler = require("@ClientServices/Modules/Handlers/AnimationHandler")
 local FighterController = {};
 FighterController.__index = FighterController;
 
@@ -21,6 +22,8 @@ function FighterController.new(json, createFunction, sessionProperties) : Fighte
     -- Controller attributes
     self.dependencies = sessionProperties;
     self.localFighter = false;
+
+    self.animations = {};
     
     return self;
 end;
@@ -42,6 +45,14 @@ function FighterController.setHealth(self:FighterController_Instance, newHealth)
     self.health = newHealth;
 end;
 
+function FighterController.destroy(self:FighterController_Instance)
+    AnimationHandler.clearAnimatorRegister(
+        AnimationHandler.getAnimatorFromModel(
+            self.model
+        )
+    );
+end;
+
 type FighterController_fields = {
     model:Model;
     variant:any;
@@ -52,7 +63,8 @@ type FighterController_fields = {
     power:number;
     resistance:number;
     localFighter:boolean;
-    dependencies:{[string]:any}
+    dependencies:{[string]:any};
+    animations:{[string]:AnimationTrack};
 };
 
 export type FighterController_Instance = FighterController_fields &

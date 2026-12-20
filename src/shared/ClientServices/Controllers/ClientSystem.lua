@@ -24,6 +24,9 @@ function ClientSystem.new() : ClientSystem_Instance
     self.descendantsDependencies = {
         knitControllers = self.knitControllers;
         inputController = self.inputController;
+        getLocalFighter = function()
+            return self.localFighter;
+        end;
     };
     self.inputController = InputController.new(self.descendantsDependencies);
     self.signalRoutes = {

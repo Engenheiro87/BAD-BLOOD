@@ -64,6 +64,12 @@ function Fighter.attack(self:Fighter_Instance, moveId:number) : number
         warn("Fighter doesn't have a hitbox. Fighter=", self);
         return ResultIds.AttackResultIds.missingHitBox;
     end;
+
+    local moveStart = tick();
+    self.lastMoveId = moveId;
+    self.lastMoveTime = moveStart;
+    self:setCooldown(moveStart+(moveData.cooldownTime or 0));
+
     local charWidth = self:getSize().X;
     hitbox:setOffsetAndSize(
         CFrame.new(
@@ -78,11 +84,6 @@ function Fighter.attack(self:Fighter_Instance, moveId:number) : number
     hitbox:activate(moveData.damageWindowDuration, {damage = self.power});
     task.wait(moveData.damageWindowDuration+moveData.recoilTime);
     
-    local moveEnd = tick();
-    self.lastMoveId = moveId;
-    self.lastMoveTime = moveEnd;
-    self:setCooldown(moveEnd+(moveData.cooldownTime or 0));
-
     return ResultIds.AttackResultIds.success;
 
 end;

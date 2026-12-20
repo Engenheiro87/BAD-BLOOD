@@ -7,4 +7,6 @@ return {
     LivingSignal = "livingSignal";
 
     FighterSignal = "fighterSignal";
+
+    EventSignal = "eventSignal";
 }

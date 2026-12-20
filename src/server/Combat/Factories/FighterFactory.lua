@@ -1,6 +1,9 @@
 local Fighter = require("@CombatApp/Classes/Fighter")
 local HitBox = require("@CombatApp/Classes/HitBox")
+local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
 local PlayerObject = require("@PlayersApp/Classes/PlayerObject")
+local ContextEnums = require("@Shared/Enums/ContextEnums")
+local SignalNames = require("@Shared/Enums/SignalNames")
 local types = require("@Shared/Enums/types")
 local Constraints = require("@Shared/Libraries/Constraints")
 local FighterFactory = {
@@ -45,8 +48,12 @@ end;
 function FighterFactory.onFighterHit(hitboxCallbackParams:HitBox.callbackParams)
     local headshotDamage = Constraints.MULTIPLIERS.HEADSHOT_DAMAGE;
     local part = hitboxCallbackParams.part;
-    local otherFighter = hitboxCallbackParams.object;
+    local otherFighter:Fighter.Fighter_Instance = hitboxCallbackParams.object;
     local activateCallParams = hitboxCallbackParams.activateCallParams;
+    local eventSignal = ObjectRegistry.get(
+        types.Channel,
+        SignalNames.EventSignal
+    );
     if not otherFighter then
         return;
     end;
@@ -54,9 +61,18 @@ function FighterFactory.onFighterHit(hitboxCallbackParams:HitBox.callbackParams)
         warn("no activate call parameters received during damage application. hitboxCallbackParams =", hitboxCallbackParams);
         return;
     end;
+    local attacker:Fighter.Fighter_Instance = activateCallParams.attacker;
     otherFighter:take_damage(
         activateCallParams.damage*(part and part.Name == "Head" and headshotDamage or 1)
     );
+    eventSignal:fire({
+        context = ContextEnums.StrikeImpact,
+        json = {
+            impactCFrame = part.CFrame;
+            attackerId = attacker.id;
+            victimId = otherFighter.id;
+        }
+    });
 end;
 
 export type fighterParams = {

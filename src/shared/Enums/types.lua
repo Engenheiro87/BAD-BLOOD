@@ -4,6 +4,9 @@ return {
         touch = 1;
         gamepad = 3;
     };
+    EffectTypes = {
+        Impact = 0;
+    };
     PlayerObject = 1;
     Channel = 2;
     Model3D = 3;

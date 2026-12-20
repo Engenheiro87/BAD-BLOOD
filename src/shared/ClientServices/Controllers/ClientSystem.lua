@@ -1,5 +1,6 @@
 local Players = game:GetService("Players")
 
+local EffectsHandler = require("@ClientServices/Modules/Handlers/EffectsHandler")
 local ControllerRegistry = require("@ClientUtils/ControllerRegistry");
 local SessionController = require("@Controllers/SessionController")
 local Knit = require("@Packages/Knit")
@@ -35,6 +36,7 @@ function ClientSystem.new() : ClientSystem_Instance
         [SignalNames.LivingSignal] = self.onLivingSignal;
         [SignalNames.PlayerSignal] = self.onPlayerSignal;
         [SignalNames.FighterSignal] = self.onFighterSignal;
+        [SignalNames.EventSignal] = self.onEventSignal;
     };
     self.contextRoutes = {
         [ContextEnums.InstanceCreated] = self.onInstanceCreated;
@@ -44,6 +46,7 @@ function ClientSystem.new() : ClientSystem_Instance
         [ContextEnums.BeingDeath] = self.onBeingDeath;
         [ContextEnums.setLocalFighter] = self.setLocalFighter;
         [ContextEnums.SetEnabled] = self.setControllerEnabled;
+        [ContextEnums.StrikeImpact] = self.onStrikeImpact;
     }
     
     return self;
@@ -105,6 +108,7 @@ ClientSystem.onInstanceSignal = ClientSystem.routeToContext;
 ClientSystem.onLivingSignal = ClientSystem.routeToContext;
 ClientSystem.onPlayerSignal = ClientSystem.routeToContext;
 ClientSystem.onFighterSignal = ClientSystem.routeToContext;
+ClientSystem.onEventSignal = ClientSystem.routeToContext;
 
 --
 
@@ -229,7 +233,11 @@ function ClientSystem.setControllerEnabled(self:ClientSystem_Instance, json)
     controller:setEnabled(enabled);
 end;
 
---
+function ClientSystem.onStrikeImpact(self:ClientSystem_Instance, json) : ()
+    EffectsHandler.onStrikeImpact(json);
+end;
+
+-- END OF CONTEXT ANSWERS
 
 -- CLIENT SYSTEM METHODS
 function ClientSystem.setLocalFighterController(self:ClientSystem_Instance, fighterController)

@@ -46,6 +46,10 @@ function Fighter.new(model, power, resistance) : Fighter_Instance
     return self;
 end;
 
+function Fighter.getPower(self:Fighter_Instance) : (number)
+    return self.power;
+end;
+
 function Fighter.bumpActionVersion(self:Fighter_Instance) : (number)
     self.actionVersion+=1;
     return self.actionVersion;
@@ -207,7 +211,13 @@ function Fighter.attack(self:Fighter_Instance, moveId:number) : number
             self:getState() ~= FIGHTER_STATES.Attacking) then
             return;
         end
-        hitbox:activate(moveData.damageWindowDuration, {damage = self.power});
+        hitbox:activate(
+            moveData.damageWindowDuration, 
+            {
+                damage = self.power,
+                attacker = self,
+            }
+        );
         task.wait(moveData.damageWindowDuration+moveData.recoilTime);
         -- if they get damaged during hitbox
         if (self.actionVersion ~= myActionVersion or 

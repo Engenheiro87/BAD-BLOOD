@@ -93,7 +93,40 @@ function Fighter.setResistance(self:Fighter_Instance, resistance)
     
 end;
 
-function Fighter.block(self:Fighter_Instance)
+function Fighter.block(self:Fighter_Instance, moveId)
+
+    if not self:canAttack(moveId) then
+        return ResultIds.AttackResultIds.onCooldown;
+    end;
+    
+    local moveData = MoveLibrary.MoveData[moveId];
+    if not moveData then
+        warn("[BLOCKING]: Couldn't find move data with moveId =", moveId);
+        return ResultIds.AttackResultIds.unknownMove;
+    end;
+
+    self:setState(FIGHTER_STATES.Blocking);
+    local moveStart = workspace:GetServerTimeNow();
+    local cooldownEndTime = 
+        moveStart +
+        moveData.windUpTime +
+        moveData.blockWindowDuration +
+        moveData.recoilTime+
+        (moveData.cooldownTime or 0);
+
+    self.lastMoveId = moveId;
+    self.lastMoveTime = moveStart;
+    self:setCooldown(moveId, cooldownEndTime);
+        
+    task.delay(moveData.windUpTime, function()
+        self:setResistance(moveData.resistance);
+        task.wait(moveData.blockWindowDuration);
+        self:setResistance(0);
+        task.wait(moveData.recoilTime);
+        self:setState(FIGHTER_STATES.Idle);
+    end);
+
+    return ResultIds.AttackResultIds.success, cooldownEndTime;
     
 end;
 
@@ -189,7 +222,9 @@ function Fighter.take_damage(self:Fighter_Instance, damage)
         return;
     end;
 
-    self:setState(FIGHTER_STATES.Stunned, 1);
+    if damage>=.15*self.health then
+    	self:setState(FIGHTER_STATES.Stunned, 1);
+    end;
 
     local resistance = self.resistance;
     damage = (1-resistance)*damage;

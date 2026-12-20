@@ -25,6 +25,12 @@ return {
                 [controllingTypes.keyboard] = Enum.KeyCode.Q;
                 [controllingTypes.gamepad] = Enum.KeyCode.ButtonY;
             }
+        };
+        [MoveLibrary.MOVES.Block] = {
+            keyCodes = {
+                [controllingTypes.keyboard] = Enum.KeyCode.F;
+                [controllingTypes.gamepad] = Enum.KeyCode.ButtonX;
+            }
         }
     }
 

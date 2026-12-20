@@ -19,6 +19,7 @@ return {
 
     -- Combat
     FighterStrike = 8;
+    FighterBlock = 10;
 
     -- General
     SetEnabled = 9;

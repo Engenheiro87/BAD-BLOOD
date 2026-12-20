@@ -21,6 +21,7 @@ function CombatCR.new(enabled:boolean?) : CombatCR_Instance
         [SignalNames.FighterSignal] = {
 	        contexts = {
 		        [ContextEnums.FighterStrike] = self.onFighterStrike;
+		        [ContextEnums.FighterBlock] = self.onFighterBlock;
 	        }
         }
     }
@@ -48,6 +49,26 @@ function CombatCR.onFighterStrike(
     
     return fighter:attack(moveId);
 end;
+
+function CombatCR.onFighterBlock(
+        self:CombatCR_Instance, 
+        player:PlayerObject.PlayerObject_Instance, 
+        json
+    )
+
+    local fighter:Fighter.Fighter_Instance? = player.fighter;
+    local moveId = json.moveId;
+    if not fighter then
+        warn("Player \""..player.name.."\" has no fighter instance associated with it.");
+        return;
+    elseif not moveId then
+        warn("onFighterBlock call didn't provide a moveId. Json =", json);
+        return;
+    end;
+    
+    return fighter:block(moveId);
+end;
+
 
 type CombatCR_fields = {};
 

@@ -8,6 +8,7 @@ MOVES = {
     Punch = 1;
     HighKick = 2;
     LowKick = 3;
+    Block = 4;
 };
 DEFAULT_TIMES = {
     cooldownTime = 1;
@@ -62,5 +63,13 @@ return {
             hitboxOrientation = HITBOX_ORIENTATIONS.front;
             cooldownTime = DEFAULT_TIMES.cooldownTime;
         };
+
+        [MOVES.Block] = {
+            windUpTime = .1; -- time to bring your arms up
+            blockWindowDuration = 1.2; -- time a block lasts
+            recoilTime = .2;
+            resistance = .9;
+            cooldownTime = 2;
+        }
     }
 }

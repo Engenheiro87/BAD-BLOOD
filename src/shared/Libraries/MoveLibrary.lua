@@ -10,7 +10,7 @@ MOVES = {
     LowKick = 3;
 };
 DEFAULT_TIMES = {
-    cooldownTime = .5;
+    cooldownTime = 1;
     longerCooldown = 1;
 }
 
@@ -21,18 +21,18 @@ return {
     MoveData = {
         [MOVES.Punch] = {
              -- time it takes for the window to open
-            windUpTime = .25;
+            windUpTime = .1;
 
              -- duration of the open damage window
-            damageWindowDuration = .5;
+            damageWindowDuration = .2;
 
             -- time it takes until the move is considered concluded
-            recoilTime = .25;
+            recoilTime = .21;
 
             -- time (after full recoil) until the player can reuse the move.
             cooldownTime = DEFAULT_TIMES.cooldownTime;
 
-            range = Constraints.ATTACK_RANGES.smallRange;
+            range = Constraints.ATTACK_RANGES.mediumRange;
             hitboxHeight = Constraints.ATTACK_HEIGHTS.punchHeight;
             hitboxOrientation = HITBOX_ORIENTATIONS.front;
             

@@ -1,4 +1,5 @@
 local CameraHandler = require("@ClientServices/Modules/Handlers/CameraHandler")
+local HapticsHandler = require("@ClientServices/Modules/Handlers/HapticsHandler")
 local SoundHandler = require("@ClientServices/Modules/Handlers/SoundHandler")
 local types = require("@Shared/Enums/types")
 local CamShakePresets = require("@Shared/Libraries/CamShakePresets")
@@ -36,6 +37,11 @@ function EffectsHandler.onStrikeImpact(params:impactParams)
     impactSound:Play();
     CameraHandler.shakeWithPreset(
         CamShakePresets.SmallImpact()
+    );
+    HapticsHandler.vibratePreset(
+        Enum.HapticEffectType.UIHover,
+        workspace.CurrentCamera,
+	.2
     );
     impactSound.Ended:Wait();
     clearUp();

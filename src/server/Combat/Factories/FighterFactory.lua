@@ -62,13 +62,14 @@ function FighterFactory.onFighterHit(hitboxCallbackParams:HitBox.callbackParams)
         return;
     end;
     local attacker:Fighter.Fighter_Instance = activateCallParams.attacker;
-    otherFighter:take_damage(
+    local damageTaken = otherFighter:take_damage(
         activateCallParams.damage*(part and part.Name == "Head" and headshotDamage or 1)
     );
     eventSignal:fire({
         context = ContextEnums.StrikeImpact,
         json = {
             impactCFrame = part.CFrame;
+            impactForce = .5*damageTaken/attacker:getPower();
             attackerId = attacker.id;
             victimId = otherFighter.id;
         }

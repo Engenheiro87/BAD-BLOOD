@@ -1,5 +1,7 @@
 local SoundService = game:GetService("SoundService")
 local ContentProvider = game:GetService("ContentProvider");
+
+local SoundLibrary = require("@Shared/Libraries/SoundLibrary")
 local SoundHandler = {
     INITIALIZED = false;
     mainDirectory = nil ::Folder ;
@@ -9,6 +11,10 @@ local SoundHandler = {
     destroyingTrackers = {}::{[Sound]:RBXScriptConnection};
 };
 local self = SoundHandler;
+
+STARTING_POOL = {
+    [SoundLibrary.Combat.impact] = 8;
+}
 
 function SoundHandler.initialize()
     if self.INITIALIZED then
@@ -26,6 +32,16 @@ function SoundHandler.initialize()
 end;
 
 function SoundHandler.startPool()
+
+    for soundId, count in STARTING_POOL do
+
+        local template = self.loadSound(soundId);
+        for i = 1, count do
+            local clone = template:Clone();
+            self.setInactive(clone, soundId);
+        end;
+    
+    end;
     
 end;
 
@@ -115,7 +131,7 @@ function SoundHandler.getActivePool(soundId)
     
 end;
 
-function SoundHandler.getSound(soundId, properties) : ()->()
+function SoundHandler.getSound(soundId, properties) : (Sound, ()->())
 
     local inactivePool = self.getInactivePool(soundId);
     local clearedUp = false;

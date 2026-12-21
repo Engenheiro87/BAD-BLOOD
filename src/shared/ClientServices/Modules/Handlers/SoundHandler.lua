@@ -13,7 +13,9 @@ local SoundHandler = {
 local self = SoundHandler;
 
 STARTING_POOL = {
-    [SoundLibrary.Combat.impact] = 8;
+    [SoundLibrary.Combat.Punch.impact] = 4;
+    [SoundLibrary.Combat.Punch.punch01] = 4;
+    [SoundLibrary.Combat.Punch.punch02] = 4;
 }
 
 function SoundHandler.initialize()

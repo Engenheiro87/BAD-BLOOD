@@ -4,12 +4,25 @@ local SoundHandler = require("@ClientServices/Modules/Handlers/SoundHandler")
 local types = require("@Shared/Enums/types")
 local CamShakePresets = require("@Shared/Libraries/CamShakePresets")
 local SoundLibrary = require("@Shared/Libraries/SoundLibrary")
+local PythonImported = require("@Shared/Systems/PythonImported")
 local EffectsHandler = {};
 local self = EffectsHandler;
 
 ROUTER = {
     [types.EffectTypes.Impact] = self.onStrikeImpact;
 };
+
+-- INTERNAL FUNCTIONS
+local impactList = PythonImported.list_comprehension(
+    SoundLibrary.Combat.Punch, 
+    function(index, soundId)
+        return soundId
+    end
+);
+local function getRandomImpactSound()
+    return impactList[math.random(1, #impactList)];
+end;
+--
 
 function EffectsHandler.routeToEffect(effectType, params)
     local method = ROUTER[effectType];
@@ -24,24 +37,26 @@ function EffectsHandler.onStrikeImpact(params:impactParams)
     local empty = self.spawnEmpty({
         cframe = params.impactCFrame
     });
+    local impactForce = params.impactForce;
+    local id = getRandomImpactSound();
     local impactSound, clearUp = SoundHandler.getSound(
-        SoundLibrary.Combat.impact,
+        id,
         {
             Parent = empty;
-            Volume = 1;
+            Volume = 1*impactForce;
             PlaybackSpeed = function()
-                return 1+math.random(-10, 10)/100;
+                return 1+math.random(-15, 15)/100;
             end;
         }
     );
     impactSound:Play();
     CameraHandler.shakeWithPreset(
-        CamShakePresets.SmallImpact()
+        CamShakePresets.SmallImpact(impactForce)
     );
     HapticsHandler.vibratePreset(
         Enum.HapticEffectType.UIHover,
         workspace.CurrentCamera,
-	.2
+	    .165*impactForce
     );
     impactSound.Ended:Wait();
     clearUp();

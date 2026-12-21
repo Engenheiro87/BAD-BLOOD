@@ -83,13 +83,13 @@ function GameObject._connect_broadcast_events(self:GameObject_Instance)
 end;
 
 function GameObject.take_damage(self:GameObject_Instance, damage:number)
-    LivingBeing.take_damage(self, damage);
     if DAMAGE_HUMANOID then
         local humanoid = self:get_humanoid();
         if humanoid then
             humanoid.Health = self.health;
         end;
     end;
+    return LivingBeing.take_damage(self, damage);
 end;
 
 function GameObject.setState(self:GameObject_Instance, new_state:number, ...)

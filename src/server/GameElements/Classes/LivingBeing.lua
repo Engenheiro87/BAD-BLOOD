@@ -29,7 +29,7 @@ end;
 
 function LivingBeing:take_damage(damage:number)
     if self.immortal or self:is_dead() then
-        return;
+        return 0;
     end;
     self.health = math.max(0, self.health-damage);
     self.onDamaged:Fire(damage);
@@ -37,6 +37,7 @@ function LivingBeing:take_damage(damage:number)
     if dead then
         self.onDied:Fire();
     end;
+    return damage;
 end;
 
 function LivingBeing:heal(healing:number)

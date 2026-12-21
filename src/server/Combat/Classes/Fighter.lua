@@ -214,7 +214,7 @@ function Fighter.attack(self:Fighter_Instance, moveId:number) : number
         hitbox:activate(
             moveData.damageWindowDuration, 
             {
-                damage = self.power,
+                damage = self.power*(moveData.damageMultiplier or 1),
                 attacker = self,
             }
         );
@@ -270,20 +270,28 @@ function Fighter.serialize(self:Fighter_Instance)
     return primitive;
 end;
 
+function Fighter.calculateFinalDamage(self:Fighter_Instance, intentDamage) : (number)
+    local resistance = self.resistance;
+    local finalDamage = (1-resistance)*intentDamage;
+
+    return finalDamage;
+end;
+
 function Fighter.take_damage(self:Fighter_Instance, damage)
     
     local currentState = self:getState();
     if currentState == FIGHTER_STATES.Stunned then
-        return;
+        return 0;
     end;
 
     if damage>=.15*self.health then
     	self:setState(FIGHTER_STATES.Stunned, 1);
     end;
 
-    local resistance = self.resistance;
-    damage = (1-resistance)*damage;
-    GameObject.take_damage(self, damage);
+    return GameObject.take_damage(
+        self, 
+        self:calculateFinalDamage(damage)
+    );
 
 end;
 

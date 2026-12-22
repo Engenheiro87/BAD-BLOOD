@@ -1,4 +1,8 @@
 return {
+    impactTypes = {
+        normal = 0;
+        critical = 1;
+    };
     layerTypes = {
         emitter = 0;
         light = 1;

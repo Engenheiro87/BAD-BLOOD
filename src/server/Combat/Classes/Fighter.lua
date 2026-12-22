@@ -214,6 +214,10 @@ function Fighter.attack(self:Fighter_Instance, moveId:number) : number
         hitbox:activate(
             moveData.damageWindowDuration, 
             {
+                criticalEnd =
+                    moveStart +
+                    moveData.windUpTime +
+                    moveData.damageWindowDuration/2;
                 damage = self.power*(moveData.damageMultiplier or 1),
                 attacker = self,
             }

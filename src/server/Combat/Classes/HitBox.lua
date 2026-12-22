@@ -97,9 +97,13 @@ function HitBox.setConnection(self:HitBox_Instance, _type, callable:(callbackPar
     return self;
 end;
 
+function HitBox.getCurrentCFrame(self:HitBox_Instance) : (CFrame)
+    return self.reference.CFrame * self.offset;
+end;
+
 function HitBox.spatialQuery(self:HitBox_Instance)
 
-    local hitboxCFrame = self.reference.CFrame * self.offset;
+    local hitboxCFrame = self:getCurrentCFrame();
     local hitboxSize = self.size;
     if VISUALIZE then
         HitBox.render(hitboxCFrame, hitboxSize);
@@ -131,9 +135,12 @@ end;
 
 function HitBox.onModelFound(self:HitBox_Instance, part:BasePart, model:Model, detectionParams)
     local ancestorObject = ObjectRegistry.get(types.Model3D, model);
+    local hitBoxCFrame = self:getCurrentCFrame();
     self:runCallableOfType(
         ancestorObject and ancestorObject._type or types.Unknown, 
         {
+            hitTime = workspace:GetServerTimeNow();
+            roughCollisionCFrame = hitBoxCFrame:Lerp(part.CFrame, .5);
             part = part;
             model = model;
             object = ancestorObject;
@@ -166,6 +173,8 @@ export type hitboxParams = {
     maxObjectDetections: number?
 };
 export type callbackParams = {
+    hitTime:number;
+    roughCollisionCFrame:CFrame;
     part:BasePart;
     model: Model;
     object: {any};

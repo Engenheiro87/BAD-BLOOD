@@ -1,19 +1,110 @@
 local StarterPlayer = game:GetService("StarterPlayer")
+
+local HitBox = require("@CombatApp/Classes/HitBox")
+local ReplicationService = require("@NetworkApp/Services/ReplicationService")
+local ContextEnums = require("@Shared/Enums/ContextEnums")
+local SignalNames = require("@Shared/Enums/SignalNames")
+local States = require("@Shared/Enums/States")
 local types = require("@Shared/Enums/types")
+local Constraints = require("@Shared/Libraries/Constraints")
 local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
 local CombatService = {
     DEFAULT_SPEED = StarterPlayer.CharacterWalkSpeed;
+    FREEZE_DURATION = .2;
 };
 
 function CombatService.getImpactType(impactData:impactData)
 
     local momentum = impactData.hitTime<=impactData.criticalEnd;
+    local damageTaken = impactData.damageTaken;
     return 
-        if momentum then
+        if momentum and (damageTaken and damageTaken > 5) then
             types.impactTypes.critical
         else
             types.impactTypes.normal;
     
+end;
+
+function CombatService.hitFreeze(
+        attacker,
+        victim,
+        params
+    ) : number
+
+    local impactForce = params.impactForce;
+    local totalDuration = impactForce*CombatService.FREEZE_DURATION;
+    local freezeEnd = workspace:GetServerTimeNow()+totalDuration;
+
+    CombatService.freezeFighter(attacker, true);
+    CombatService.freezeFighter(victim, true);
+    task.delay(totalDuration, function()
+        CombatService.freezeFighter(attacker, false);
+        CombatService.freezeFighter(victim, false);
+    end);
+
+    return freezeEnd;
+
+end;
+
+function CombatService.freezeFighter(fighter, frozen:boolean)
+    fighter:setImmortal(frozen);
+    fighter:set_anchored(frozen);
+end;
+
+function CombatService.onFighterHit(hitboxCallbackParams:HitBox.hitboxParams)
+    local headshotDamage = Constraints.MULTIPLIERS.HEADSHOT_DAMAGE;
+    local part = hitboxCallbackParams.part;
+    local otherFighter = hitboxCallbackParams.object;
+    local activateCallParams = hitboxCallbackParams.activateCallParams;
+    local collisionCFrame = hitboxCallbackParams.roughCollisionCFrame;
+
+    if not otherFighter or 
+        otherFighter:getImmortal() or 
+        otherFighter:getState() == States.fighterStates.Stunned then
+        return;
+    end;
+    if not activateCallParams then
+        warn("no activate call parameters received during damage application. hitboxCallbackParams =", hitboxCallbackParams);
+        return;
+    end;
+
+    local attacker = activateCallParams.attacker;
+
+    local damageTaken = otherFighter:take_damage(
+        activateCallParams.damage*(part and part.Name == "Head" and headshotDamage or 1)
+    );
+    local impactForce = damageTaken/attacker:getPower();
+    local criticalEnd = activateCallParams.criticalEnd;
+    local freezeEnd = CombatService.hitFreeze(
+        attacker,
+        otherFighter,
+        {
+            impactForce = impactForce;
+        }
+    );
+    
+    ReplicationService.fireWithinRadius(
+        SignalNames.EventSignal,
+        {
+            origin = collisionCFrame.Position
+        },
+        {
+            context = ContextEnums.StrikeImpact,
+            json = {
+                freezeEnd = freezeEnd;
+                impactType = CombatService.getImpactType({
+                    damageTaken = damageTaken;
+                    criticalEnd = criticalEnd;
+                    hitTime = hitboxCallbackParams.hitTime
+                });
+                impactCFrame = collisionCFrame;
+                impactForce = .5*impactForce;
+                attackerId = attacker.id;
+                victimId = otherFighter.id;
+            }
+        }
+    );
+
 end;
 
 function CombatService.applyBalanceSpeed(
@@ -51,6 +142,7 @@ end;
 export type impactData = {
     hitTime:number;
     criticalEnd:number;
+    damageTaken:number?;
 }
 
 return CombatService;

@@ -6,6 +6,7 @@ local types = require("@Shared/Enums/types")
 local CamShakePresets = require("@Shared/Libraries/CamShakePresets")
 local SoundLibrary = require("@Shared/Libraries/SoundLibrary")
 local PythonImported = require("@Shared/Systems/PythonImported")
+local ControllerRegistry = require("@ClientServices/Utils/ControllerRegistry");
 local EffectsHandler = {};
 local self = EffectsHandler;
 
@@ -61,8 +62,7 @@ function EffectsHandler.onStrikeImpact(
     local soundGroup = parsed.soundGroup;
     
     soundGroup:play();
-    VFX.playFullVFX(vfxEffect);
-
+    
     if parsed.isInvolved then
         -- camera shake
         CameraHandler.shakeWithPreset(
@@ -75,7 +75,12 @@ function EffectsHandler.onStrikeImpact(
             parsed.hapticIntensity
         );
     end;
+    
+    if parsed.freezeDelta and parsed.localFighter then
+	    EffectsHandler.freezeFighter(parsed.localFighter, parsed.freezeDelta);
+    end;
 
+    VFX.playFullVFX(vfxEffect);
     -- cleaning up
     task.delay(1.2, function()
         soundGroup:clearUp();
@@ -87,6 +92,28 @@ function EffectsHandler.onStrikeImpact(
 end;
 
 -- HELPERS
+function EffectsHandler.freezeFighter(fighter, delta)
+
+    local currentAnimation:AnimationTrack? = fighter.currentAnimation;
+
+    if currentAnimation and currentAnimation.IsPlaying and delta>0 then
+
+	    local hitKeyframeTime = currentAnimation:GetTimeOfKeyframe("hit");
+        local oldSpeed = currentAnimation.Speed;
+        if currentAnimation.TimePosition > hitKeyframeTime then
+            return;
+        end;
+
+	    currentAnimation.TimePosition = hitKeyframeTime;
+        currentAnimation:AdjustSpeed(0);
+
+        task.wait(delta);
+
+        currentAnimation:AdjustSpeed(oldSpeed);
+
+    end;
+
+end;
 function EffectsHandler.groupSoundIds(sounds)
 
     local soundGroup = PythonImported.dict_comprehension(
@@ -138,8 +165,14 @@ function EffectsHandler.parseImpactParams(params:impactParams)
         params.localFighterId == params.victimId;
 
     local impactForce = params.impactForce;
+    local freezeDelta = params.freezeEnd-workspace:GetServerTimeNow();
 
     return {
+        localFighter = ControllerRegistry.get(
+            types.Fighter,
+            params.localFighterId
+        );
+        freezeDelta = freezeDelta;
         empty = empty;
         isAttacker = isAttacker;
         isVictim = isVictim;
@@ -207,6 +240,7 @@ type emptyParams = {
     parent:Instance?;
 }
 type impactParams = {
+    freezeEnd:number?;
     impactType:any;
     impactCFrame:CFrame;
     impactForce:number?;

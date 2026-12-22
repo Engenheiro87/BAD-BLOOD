@@ -23,6 +23,12 @@ function LivingBeing.setImmortal(self:LivingBeing_Instance, immortal)
     
 end;
 
+function LivingBeing.getImmortal(self:LivingBeing_Instance)
+
+    return self.immortal;
+    
+end;
+
 function LivingBeing:is_dead()
     return self.health<=0;
 end;

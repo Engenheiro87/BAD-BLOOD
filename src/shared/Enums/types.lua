@@ -1,4 +1,8 @@
 return {
+    layerTypes = {
+        emitter = 0;
+        light = 1;
+    };
     ControllingTypes = {
         keyboard = 0;
         touch = 1;

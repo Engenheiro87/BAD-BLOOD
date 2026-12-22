@@ -98,6 +98,14 @@ function PlayerObject.getFighterObject(self:PlayerObject_Instance)
 
 end;
 
+function PlayerObject.getCFrame(self:PlayerObject_Instance) : (CFrame?)
+    local character = self.character;
+    if not character then
+        return;
+    end;
+    return character:GetBoundingBox();
+end;
+
 -- static methods
 function PlayerObject.get_user_info(user_id):{}
     local _sucess, result = pcall(function()

@@ -1,6 +1,7 @@
 local Fighter = require("@CombatApp/Classes/Fighter")
 local HitBox = require("@CombatApp/Classes/HitBox")
-local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
+local CombatService = require("@CombatApp/Services/CombatService")
+local ReplicationService = require("@NetworkApp/Services/ReplicationService")
 local PlayerObject = require("@PlayersApp/Classes/PlayerObject")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local SignalNames = require("@Shared/Enums/SignalNames")
@@ -50,10 +51,7 @@ function FighterFactory.onFighterHit(hitboxCallbackParams:HitBox.callbackParams)
     local part = hitboxCallbackParams.part;
     local otherFighter:Fighter.Fighter_Instance = hitboxCallbackParams.object;
     local activateCallParams = hitboxCallbackParams.activateCallParams;
-    local eventSignal = ObjectRegistry.get(
-        types.Channel,
-        SignalNames.EventSignal
-    );
+    local collisionCFrame = hitboxCallbackParams.roughCollisionCFrame;
     if not otherFighter then
         return;
     end;
@@ -65,15 +63,26 @@ function FighterFactory.onFighterHit(hitboxCallbackParams:HitBox.callbackParams)
     local damageTaken = otherFighter:take_damage(
         activateCallParams.damage*(part and part.Name == "Head" and headshotDamage or 1)
     );
-    eventSignal:fire({
-        context = ContextEnums.StrikeImpact,
-        json = {
-            impactCFrame = part.CFrame;
-            impactForce = .5*damageTaken/attacker:getPower();
-            attackerId = attacker.id;
-            victimId = otherFighter.id;
+    local criticalEnd = activateCallParams.criticalEnd;
+    ReplicationService.fireWithinRadius(
+        SignalNames.EventSignal,
+        {
+            origin = collisionCFrame.Position
+        },
+        {
+            context = ContextEnums.StrikeImpact,
+            json = {
+                impactType = CombatService.getImpactType({
+                    criticalEnd = criticalEnd;
+                    hitTime = hitboxCallbackParams.hitTime
+                });
+                impactCFrame = collisionCFrame;
+                impactForce = .5*damageTaken/attacker:getPower();
+                attackerId = attacker.id;
+                victimId = otherFighter.id;
+            }
         }
-    });
+    );
 end;
 
 export type fighterParams = {

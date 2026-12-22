@@ -44,10 +44,10 @@ return {
             damageWindowDuration = .2;
 
             -- time it takes until the move is considered concluded
-            recoilTime = .21;
+            recoilTime = .13;
 
             -- time (after full recoil) until the player can reuse the move.
-            cooldownTime = DEFAULT_TIMES.cooldownTime;
+            cooldownTime = .3;
 
             range = Constraints.ATTACK_RANGES.mediumRange;
             hitboxHeight = Constraints.ATTACK_HEIGHTS.punchHeight;

@@ -234,6 +234,7 @@ function ClientSystem.setControllerEnabled(self:ClientSystem_Instance, json)
 end;
 
 function ClientSystem.onStrikeImpact(self:ClientSystem_Instance, json) : ()
+    json.localFighterId = self.localFighter and self.localFighter.id;
     EffectsHandler.onStrikeImpact(json);
 end;
 

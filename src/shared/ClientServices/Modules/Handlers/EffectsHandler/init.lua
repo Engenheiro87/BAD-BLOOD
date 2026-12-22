@@ -1,4 +1,5 @@
 local CameraHandler = require("@ClientServices/Modules/Handlers/CameraHandler")
+local VFX = require("@ClientServices/Modules/Handlers/EffectsHandler/VFX")
 local HapticsHandler = require("@ClientServices/Modules/Handlers/HapticsHandler")
 local SoundHandler = require("@ClientServices/Modules/Handlers/SoundHandler")
 local types = require("@Shared/Enums/types")
@@ -11,6 +12,15 @@ local self = EffectsHandler;
 ROUTER = {
     [types.EffectTypes.Impact] = self.onStrikeImpact;
 };
+
+SOUND_PER_IMPACT_TYPE = {
+    [types.impactTypes.critical] = SoundLibrary.Combat.blood01;
+}
+
+VFX_PER_IMPACT_TYPE = {
+    [types.impactTypes.normal] = "normalImpact";
+    [types.impactTypes.critical] = "criticalImpact";
+}
 
 -- INTERNAL FUNCTIONS
 local impactList = PythonImported.list_comprehension(
@@ -32,37 +42,103 @@ function EffectsHandler.routeToEffect(effectType, params)
     method(params);
 end;
 
-function EffectsHandler.onStrikeImpact(params:impactParams)
+function EffectsHandler.onStrikeImpact(
+        params:impactParams
+    )
+
+    local parsed = self.parseImpactParams(params);
 
     local empty = self.spawnEmpty({
         cframe = params.impactCFrame
     });
     local impactForce = params.impactForce;
-    local id = getRandomImpactSound();
-    local impactSound, clearUp = SoundHandler.getSound(
-        id,
+
+    -- vfx
+    local vfxEffect = VFX.borrowVFX(
+        parsed.vfxRecipeId,
+        empty
+    );
+
+    -- sound
+    local extraSound, clearExtraSound = parsed.extraSound and SoundHandler.getSound(
+            parsed.extraSound, 
+            {
+                Parent = empty;
+                Volume = parsed.soundVolume*2;
+            }
+        ) or nil, nil;
+    local impactSound, clearUpSound = SoundHandler.getSound(
+        parsed.soundId,
         {
             Parent = empty;
-            Volume = 1*impactForce;
+            Volume = parsed.soundVolume;
             PlaybackSpeed = function()
                 return 1+math.random(-15, 15)/100;
             end;
         }
     );
+
+    -- playing
+    if extraSound then
+        extraSound:Play();
+    end
     impactSound:Play();
-    CameraHandler.shakeWithPreset(
-        CamShakePresets.SmallImpact(impactForce)
-    );
-    HapticsHandler.vibratePreset(
-        Enum.HapticEffectType.UIHover,
-        workspace.CurrentCamera,
-	    .165*impactForce
-    );
-    impactSound.Ended:Wait();
-    clearUp();
-    empty:Destroy();
+    VFX.playFullVFX(vfxEffect);
+
+    if parsed.isInvolved then
+        -- camera shake
+        CameraHandler.shakeWithPreset(
+            CamShakePresets.SmallImpact(impactForce)
+        );
+        -- haptics
+        HapticsHandler.vibratePreset(
+            Enum.HapticEffectType.UIHover,
+            workspace.CurrentCamera,
+            parsed.hapticIntensity
+        );
+    end;
+
+    -- cleaning up
+    task.delay(1.2, function()
+        if clearExtraSound then
+            clearExtraSound();
+        end;
+        clearUpSound();
+        VFX.returnVFX(parsed.vfxRecipeId, vfxEffect);
+        task.wait();
+        empty:Destroy();
+    end);
     
 end;
+
+-- PARSERS
+function EffectsHandler.parseImpactParams(params:impactParams)
+    local isAttacker =
+        params.localFighterId and
+        params.localFighterId == params.attackerId;
+
+    local isVictim =
+        params.localFighterId and
+        params.localFighterId == params.victimId;
+
+
+    return {
+        isAttacker = isAttacker;
+        isVictim = isVictim;
+        isInvolved = isAttacker or isVictim;
+        soundId = getRandomImpactSound();
+        soundVolume = params.impactForce;
+        extraSound = 
+            if params.impactType == types.impactTypes.critical then
+                SoundLibrary.Combat.blood01
+            else
+                nil;
+        hapticIntensity = .165*params.impactForce;
+        vfxRecipeId = VFX_PER_IMPACT_TYPE[params.impactType];
+    }
+
+end;
+--
 
 function EffectsHandler.spawnEmpty(params:emptyParams)
 
@@ -89,10 +165,13 @@ type emptyParams = {
     parent:Instance?;
 }
 type impactParams = {
+    impactType:any;
     impactCFrame:CFrame;
     impactForce:number?;
     attackerId:string?;
     victimId:string?;
+    -- provided by clientsystem
+    localFighterId:string?;
 }
 
 return EffectsHandler;

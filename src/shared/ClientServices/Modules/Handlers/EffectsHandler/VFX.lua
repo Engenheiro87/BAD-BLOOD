@@ -113,20 +113,33 @@ function VFX.loadNewVFX(
         VFX.getCarrier(recipe.carrierSize);
 
     local newVfx = {
+        attachments = {};
         layers = {};
         reset = function(self)
             for _, layer in self.layers do
                 layer.reset()
             end
         end;
-        setCarrier = function(self, newCarrier)
+        setCarrier = function(self:VFX_Instance, newCarrier)
+            for _, attachment in self.attachments do
+                attachment.Parent = newCarrier;
+            end;
             for _, layer in self.layers do
                 layer.setCarrier(newCarrier);
             end
         end;
     };
 
+    local attachments = recipe.attachments;
     local layers = recipe.layers;
+    if attachments then
+        for attachName, attachData in attachments do
+            newVfx.attachments[attachName] = VFX.createAttachment(
+                attachData,
+                finalCarrier
+            );
+        end;
+    end;
     for layerName, layerData in layers do
         local layerType = layerData.layerType;
         assert(layerType~=nil, "No layerType defined for layer = "..layerName);
@@ -135,7 +148,15 @@ function VFX.loadNewVFX(
             warn("No constructor for layer type ="..tostring(layerType));
             continue;
         end;
-        local newLayer = constructor(layerData, carrier);
+        local layerParent =
+            if layerData.attachedTo then
+                newVfx.attachments[layerData.attachedTo]
+            else
+                finalCarrier;
+        local newLayer = constructor(
+            layerData,
+            layerParent
+        );
         newVfx.layers[layerName] = newLayer;
     end;
 
@@ -157,24 +178,14 @@ function VFX.createEmitterLayer(layerData:ParticleRecipes.layer, carrier)
     );
     local clone = template:Clone();
     local overrides = layerData.overrides;
-    local isAttached = layerData.isAttached;
-    local offset = layerData.offset;
-
-    local cloneParent;
 
     if overrides then
         for pName, pValue in overrides do
             clone[pName] = pValue;
         end;
     end;
-    if isAttached or offset then
-        local newAt = Instance.new("Attachment");
-        newAt.CFrame = offset or newAt.CFrame;
-        newAt.Parent = carrier;
-        cloneParent = newAt;
-    end;
-    
-    clone.Parent = cloneParent or carrier;
+
+    clone.Parent = carrier;
 
     return {
         instance = clone;
@@ -182,8 +193,9 @@ function VFX.createEmitterLayer(layerData:ParticleRecipes.layer, carrier)
             clone:Emit(clone.Rate);
         end;
         setCarrier = function(newCarrier)
-            if cloneParent then
-                cloneParent.Parent = newCarrier;
+            if layerData.attachedTo then
+                -- parent attachment will be moved and
+                -- bring it automatically.
                 return;
             end;
             clone.Parent = newCarrier;
@@ -238,6 +250,20 @@ function VFX.getInstanceFromPath(
 
 end;
 
+
+function VFX.createAttachment(
+        attachData:ParticleRecipes.attachmentData,
+        carrier
+    ) : Attachment
+
+    local newAttachment = Instance.new("Attachment");
+    newAttachment.CFrame = attachData.offset or newAttachment.CFrame;
+    newAttachment.Parent = carrier;
+
+    return newAttachment;
+    
+end;
+
 VFX._initialize();
 
 export type Layer_Instance = {
@@ -246,6 +272,7 @@ export type Layer_Instance = {
     play:()->();
 };
 export type VFX_Instance = {
+    attachments:{[string]:Attachment};
     layers:{[string]:Layer_Instance};
     reset:()->();
     setCarrier:(Instance)->();

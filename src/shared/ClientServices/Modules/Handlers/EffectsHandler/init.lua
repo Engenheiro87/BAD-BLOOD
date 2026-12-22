@@ -48,10 +48,8 @@ function EffectsHandler.onStrikeImpact(
 
     local parsed = self.parseImpactParams(params);
 
-    local empty = self.spawnEmpty({
-        cframe = params.impactCFrame
-    });
     local impactForce = params.impactForce;
+    local empty = parsed.empty;
 
     -- vfx
     local vfxEffect = VFX.borrowVFX(
@@ -60,29 +58,9 @@ function EffectsHandler.onStrikeImpact(
     );
 
     -- sound
-    local extraSound, clearExtraSound = parsed.extraSound and SoundHandler.getSound(
-            parsed.extraSound, 
-            {
-                Parent = empty;
-                Volume = parsed.soundVolume*2;
-            }
-        ) or nil, nil;
-    local impactSound, clearUpSound = SoundHandler.getSound(
-        parsed.soundId,
-        {
-            Parent = empty;
-            Volume = parsed.soundVolume;
-            PlaybackSpeed = function()
-                return 1+math.random(-15, 15)/100;
-            end;
-        }
-    );
-
-    -- playing
-    if extraSound then
-        extraSound:Play();
-    end
-    impactSound:Play();
+    local soundGroup = parsed.soundGroup;
+    
+    soundGroup:play();
     VFX.playFullVFX(vfxEffect);
 
     if parsed.isInvolved then
@@ -100,10 +78,7 @@ function EffectsHandler.onStrikeImpact(
 
     -- cleaning up
     task.delay(1.2, function()
-        if clearExtraSound then
-            clearExtraSound();
-        end;
-        clearUpSound();
+        soundGroup:clearUp();
         VFX.returnVFX(parsed.vfxRecipeId, vfxEffect);
         task.wait();
         empty:Destroy();
@@ -111,8 +86,49 @@ function EffectsHandler.onStrikeImpact(
     
 end;
 
+-- HELPERS
+function EffectsHandler.groupSoundIds(sounds)
+
+    local soundGroup = PythonImported.dict_comprehension(
+        sounds, 
+        function(soundKey, data)
+            local sound, clearUp = SoundHandler.getSound(
+                data.id,
+                data.properties
+            );
+            return soundKey, {
+                clearUp = clearUp;
+                play = function()
+                    sound:Play();
+                end
+            }
+        end
+    );
+
+    local fullGroup = {
+        sounds = soundGroup;
+        play = function(self)
+            for _, member in self.sounds do
+                member.play();
+            end;
+        end;
+        clearUp = function(self)
+            for _, member in self.sounds do
+                member.clearUp();
+            end;
+        end;
+    }
+
+    return fullGroup;
+    
+end;
+--
+
 -- PARSERS
 function EffectsHandler.parseImpactParams(params:impactParams)
+    local empty = self.spawnEmpty({
+        cframe = params.impactCFrame
+    });
     local isAttacker =
         params.localFighterId and
         params.localFighterId == params.attackerId;
@@ -121,18 +137,44 @@ function EffectsHandler.parseImpactParams(params:impactParams)
         params.localFighterId and
         params.localFighterId == params.victimId;
 
+    local impactForce = params.impactForce;
 
     return {
+        empty = empty;
         isAttacker = isAttacker;
         isVictim = isVictim;
         isInvolved = isAttacker or isVictim;
-        soundId = getRandomImpactSound();
-        soundVolume = params.impactForce;
-        extraSound = 
-            if params.impactType == types.impactTypes.critical then
-                SoundLibrary.Combat.blood01
-            else
-                nil;
+        soundGroup = EffectsHandler.groupSoundIds({
+            punch = impactForce>.1 and {
+                id = getRandomImpactSound();
+                properties = {
+                    Parent = empty;
+                    Volume = impactForce;
+                    PlaybackSpeed = function()
+                        return 1+math.random(-15, 15)/100;
+                    end;
+                }
+            } or 
+            {
+                id = SoundLibrary.Combat.blockedPunch;
+                properties = {
+                    Parent = empty;
+                    Volume = 1;
+                    PlaybackSpeed = function()
+                        return 1+math.random(-15, 15)/100;
+                    end;
+                }
+            };
+            extraSound = 
+                params.impactType == types.impactTypes.critical and
+                {
+                    id = SoundLibrary.Combat.blood01;
+                    properties = {
+                        Parent = empty;
+                        Volume = impactForce;
+                    }
+                } or nil;
+        });
         hapticIntensity = .165*params.impactForce;
         vfxRecipeId = VFX_PER_IMPACT_TYPE[params.impactType];
     }

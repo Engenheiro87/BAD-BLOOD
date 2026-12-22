@@ -1,4 +1,5 @@
 local HitBox = require("@CombatApp/Classes/HitBox")
+local CombatService = require("@CombatApp/Services/CombatService")
 local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
 local GameObject = require("@GameElementsApp/Classes/GameObject")
 local Channel = require("@NetworkApp/Classes/Channel")
@@ -29,6 +30,7 @@ function Fighter.new(model, power, resistance) : Fighter_Instance
 
     self.stateRoutes = {
         [FIGHTER_STATES.Stunned] = self.onStunned;
+        [FIGHTER_STATES.Idle] = self.onIdle;
     }
     self.enabled = true;
     self.power = power;
@@ -53,6 +55,14 @@ end;
 function Fighter.bumpActionVersion(self:Fighter_Instance) : (number)
     self.actionVersion+=1;
     return self.actionVersion;
+end;
+
+function Fighter.getActionVersion(self:Fighter_Instance) : (number)
+    return self.actionVersion;
+end;
+
+function Fighter.onIdle(self:Fighter_Instance) : ()
+    self:setWalkSpeed(CombatService.DEFAULT_SPEED);
 end;
 
 function Fighter.onStunned(self:Fighter_Instance, duration) : ()
@@ -140,6 +150,12 @@ function Fighter.block(self:Fighter_Instance, moveId)
         moveData.recoilTime+
         (moveData.cooldownTime or 0);
 
+    CombatService.applyBalanceSpeed(
+        self, 
+        myActionVersion,
+        moveId
+    );
+
     self.lastMoveId = moveId;
     self.lastMoveTime = moveStart;
     self:setCooldown(moveId, cooldownEndTime);
@@ -190,6 +206,12 @@ function Fighter.attack(self:Fighter_Instance, moveId:number) : number
     local myActionVersion = self:bumpActionVersion();
     local moveStart = workspace:GetServerTimeNow();
     local cooldownEndTime = moveStart+(moveData.cooldownTime or 0);
+    
+    CombatService.applyBalanceSpeed(
+        self, 
+        myActionVersion, 
+        moveId
+    );
 
     self.lastMoveId = moveId;
     self.lastMoveTime = moveStart;

@@ -92,6 +92,14 @@ function GameObject.take_damage(self:GameObject_Instance, damage:number)
     return LivingBeing.take_damage(self, damage);
 end;
 
+function GameObject.setWalkSpeed(self:GameObject_Instance, walkspeed) : ()
+    local humanoid:Humanoid? = self:get_humanoid();
+    if not humanoid then
+        return;
+    end
+    humanoid.WalkSpeed = walkspeed;
+end;
+
 function GameObject.setState(self:GameObject_Instance, new_state:number, ...)
 
     StateClass.setState(self, new_state, ...);

@@ -16,7 +16,7 @@ DEFAULT_TIMES = {
 }
 
 export type moveData = {
-    -- for attacking moves
+    -- for attacking/any moves
     windUpTime:number;
     damageWindowDuration:number;
     recoilTime:number;
@@ -25,6 +25,7 @@ export type moveData = {
     hitboxHeight:number;
     hitboxOrientation:any;
     damageMultiplier:number?;
+    walkSpeedDecrease:number?;
     -- for blocking moves
     blockWindowDuration:number;
     resistance:number;
@@ -69,6 +70,7 @@ return {
             hitboxOrientation = HITBOX_ORIENTATIONS.front;
             cooldownTime = DEFAULT_TIMES.longerCooldown;
             damageMultiplier = 1.5;
+            walkSpeedDecrease = .7;
         };
 
         [MOVES.LowKick] = {
@@ -79,6 +81,7 @@ return {
             hitboxHeight = Constraints.ATTACK_HEIGHTS.lowKickHeight;
             hitboxOrientation = HITBOX_ORIENTATIONS.front;
             cooldownTime = DEFAULT_TIMES.cooldownTime;
+            walkSpeedDecrease = .6;
         };
 
         [MOVES.Block] = {
@@ -87,6 +90,7 @@ return {
             recoilTime = .2;
             resistance = .9;
             cooldownTime = 2;
+            walkSpeedDecrease = .2;
         }
     }::{[any]:moveData}
 }

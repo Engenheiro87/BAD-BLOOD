@@ -120,7 +120,6 @@ end;
 type PoolSystem_fields = {
     activePool:{};
     inactivePool:{};
-    template:{};
     cleanUpFunction:(Instance)->();
     destroyingTrackers:{[Instance]:RBXScriptConnection};
     template:Instance;

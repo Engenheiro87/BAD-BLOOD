@@ -10,6 +10,8 @@ local States = require("@Shared/Enums/States");
 local PythonImported = require("@Shared/Systems/PythonImported")
 local CombatControls = {};
 
+ANIMATION_TRACKER = {};
+
 function CombatControls.connect(
     inputController,
     dependencies
@@ -23,7 +25,30 @@ function CombatControls.connect(
     
 end;
 
-function CombatControls.connectMove(moveId, inputController, dependencies)
+function CombatControls.getAnimation(moveId)
+
+    local animationData = AnimationLibrary.COMBAT[moveId];
+    if typeof(animationData) == "number" then
+        return animationData;
+    end;
+
+    local tracker = ANIMATION_TRACKER[moveId];
+    if not tracker then
+        tracker = 0;
+        ANIMATION_TRACKER[moveId] = tracker;
+    end;
+    if tracker+1>#animationData then
+        tracker = 1;
+    else
+        tracker += 1;
+    end;
+
+    ANIMATION_TRACKER[moveId] = tracker;
+    return animationData[tracker];
+    
+end;
+
+function CombatControls.connectMove(moveId, inputController, dependencies, overrides)
 
     local networkController = dependencies.knitControllers.NetworkController;
     local getLocalFighter:()->(any) = dependencies.getLocalFighter;
@@ -41,9 +66,14 @@ function CombatControls.connectMove(moveId, inputController, dependencies)
 	        fighter:setState(States.fighterStates.Attacking);
             local moveAnimation = AnimationHandler.getOrCreateFromController(
                 fighter,
-                AnimationLibrary.COMBAT[moveId]
+                CombatControls.getAnimation(moveId)
             );
-
+	    local currentAnimation = fighter.currentAnimation;
+	    if currentAnimation and currentAnimation.IsPlaying then
+		    currentAnimation:Stop();
+	    end;
+	    
+	    fighter.currentAnimation = moveAnimation;
             moveAnimation:Play();
 
             networkController:call_channel(

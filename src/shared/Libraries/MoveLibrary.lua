@@ -39,7 +39,7 @@ return {
     MoveData = {
         [MOVES.Punch] = {
              -- time it takes for the window to open
-            windUpTime = .1;
+            windUpTime = .15;
 
              -- duration of the open damage window
             damageWindowDuration = .2;
@@ -57,7 +57,7 @@ return {
             -- temporary multiplier so some moves cause more damage
             -- while damage is statis
             -- (supposed to be removed on full combat release)
-            damageMultiplier = 1;
+            damageMultiplier = .5;
 
         };
         
@@ -69,7 +69,6 @@ return {
             hitboxHeight = Constraints.ATTACK_HEIGHTS.punchHeight;
             hitboxOrientation = HITBOX_ORIENTATIONS.front;
             cooldownTime = DEFAULT_TIMES.longerCooldown;
-            damageMultiplier = 1.5;
             walkSpeedDecrease = .7;
         };
 
@@ -82,6 +81,7 @@ return {
             hitboxOrientation = HITBOX_ORIENTATIONS.front;
             cooldownTime = DEFAULT_TIMES.cooldownTime;
             walkSpeedDecrease = .6;
+            damageMultiplier = .8;
         };
 
         [MOVES.Block] = {

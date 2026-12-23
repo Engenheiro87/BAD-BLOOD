@@ -1,8 +1,8 @@
 local Fighter = require("@CombatApp/Classes/Fighter")
 local HitBox = require("@CombatApp/Classes/HitBox")
+local CombatService = require("@CombatApp/Services/CombatService")
 local PlayerObject = require("@PlayersApp/Classes/PlayerObject")
 local types = require("@Shared/Enums/types")
-local Constraints = require("@Shared/Libraries/Constraints")
 local FighterFactory = {
     DEFAULTS = {
         power = 15;
@@ -36,27 +36,10 @@ function FighterFactory.createHitBox(fighter:Fighter.Fighter_Instance)
         offset = CFrame.new();
         size = Vector3.zero;
         overlapParams = overlapParams;
-    }):setConnection(types.Fighter, FighterFactory.onFighterHit);
+    }):setConnection(types.Fighter, CombatService.onFighterHit);
     
     fighter:addHitBox(newHitBox);
     
-end;
-
-function FighterFactory.onFighterHit(hitboxCallbackParams:HitBox.callbackParams)
-    local headshotDamage = Constraints.MULTIPLIERS.HEADSHOT_DAMAGE;
-    local part = hitboxCallbackParams.part;
-    local otherFighter = hitboxCallbackParams.object;
-    local activateCallParams = hitboxCallbackParams.activateCallParams;
-    if not otherFighter then
-        return;
-    end;
-    if not activateCallParams then
-        warn("no activate call parameters received during damage application. hitboxCallbackParams =", hitboxCallbackParams);
-        return;
-    end;
-    otherFighter:take_damage(
-        activateCallParams.damage*(part and part.Name == "Head" and headshotDamage or 1)
-    );
 end;
 
 export type fighterParams = {

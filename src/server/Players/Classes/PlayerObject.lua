@@ -1,13 +1,25 @@
 local UserService = game:GetService("UserService")
 
+local StateClass = require("@CoreApp/Classes/StateClass")
 local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
 local DataTemplate = require("@DataStoreApp/DataTemplate")
+local ContextEnums = require("@Shared/Enums/ContextEnums")
+local SignalNames = require("@Shared/Enums/SignalNames")
+local States = require("@Shared/Enums/States")
 local types = require("@Shared/Enums/types")
+local InheritanceHandler = require("@Shared/Systems/InheritanceHandler")
 local PlayerObject = {};
 PlayerObject.__index = PlayerObject;
+InheritanceHandler.inheritMethods(PlayerObject, PlayerObject, {StateClass});
 
 function PlayerObject.new(player:Player, profile_data:any??)
-    local self = setmetatable({}, PlayerObject);
+    local self = InheritanceHandler.inheritAttributes(
+        {}, 
+        PlayerObject, 
+        {
+            StateClass.new(States.playerStates.Loading);
+        }
+    )
 
     local user_info = PlayerObject.get_user_info(player.UserId);
 
@@ -60,7 +72,23 @@ end;
 
 function PlayerObject.setFighterObject(self:PlayerObject_Instance, fighter)
 
+    local playerChannel = ObjectRegistry.get(
+        types.Channel,
+        SignalNames.PlayerSignal
+    );
+    local userId = self.user_id;
     self.fighter = fighter;
+    if playerChannel then
+        playerChannel:fire_client(
+            userId,
+            {
+                context = ContextEnums.setLocalFighter,
+                json = {
+                    fighterId = fighter and fighter.id;
+                }
+            }
+        );
+    end;
 
 end;
 
@@ -68,6 +96,14 @@ function PlayerObject.getFighterObject(self:PlayerObject_Instance)
 
     return self.fighter;
 
+end;
+
+function PlayerObject.getCFrame(self:PlayerObject_Instance) : (CFrame?)
+    local character = self.character;
+    if not character then
+        return;
+    end;
+    return character:GetBoundingBox();
 end;
 
 -- static methods
@@ -89,6 +125,7 @@ type PlayerObject_fields = {
     fighter: any;
 };
 
-export type PlayerObject_Instance = PlayerObject_fields&typeof(PlayerObject);
+export type PlayerObject_Instance = PlayerObject_fields&typeof(PlayerObject)
+&StateClass.StateClass_Instance;
 
 return PlayerObject;

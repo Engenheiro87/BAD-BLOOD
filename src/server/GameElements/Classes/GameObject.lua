@@ -83,19 +83,26 @@ function GameObject._connect_broadcast_events(self:GameObject_Instance)
 end;
 
 function GameObject.take_damage(self:GameObject_Instance, damage:number)
-    LivingBeing.take_damage(self, damage);
     if DAMAGE_HUMANOID then
-	local humanoid = self:get_humanoid();
-	if humanoid then
-	    humanoid.Health = self.health;
-	end;
-
+        local humanoid = self:get_humanoid();
+        if humanoid then
+            humanoid.Health = self.health;
+        end;
     end;
+    return LivingBeing.take_damage(self, damage);
 end;
 
-function GameObject.setState(self:GameObject_Instance, new_state:number)
+function GameObject.setWalkSpeed(self:GameObject_Instance, walkspeed) : ()
+    local humanoid:Humanoid? = self:get_humanoid();
+    if not humanoid then
+        return;
+    end
+    humanoid.WalkSpeed = walkspeed;
+end;
 
-    StateClass.setState(self, new_state);
+function GameObject.setState(self:GameObject_Instance, new_state:number, ...)
+
+    StateClass.setState(self, new_state, ...);
 
     local instanceSignal = self.instance_channel;
     local reStates = self:getAutomaticReStates();
@@ -104,7 +111,11 @@ function GameObject.setState(self:GameObject_Instance, new_state:number)
     if instanceSignal then
 	    instanceSignal:fire({
             context = ContextEnums.InstanceStateChanged,
-            json = self:serialize();
+            json = {
+                _type = self._type;
+                id = self.id;
+                state = new_state;
+            }
 	    });
     end;
 
@@ -168,7 +179,7 @@ function GameObject.serialize(self:GameObject_Instance)
         id = self.id;
 
         model = self.model;
-        model_name = self.model_name;
+        variant = self.model_name;
         state = self.state;
 
         health = self.health;
@@ -181,10 +192,6 @@ end;
 
 function GameObject.broadcast_creation(self:GameObject_Instance)
     local instance_channel = self.instance_channel;
-
-    ObjectRegistry.register(
-        self._type, self.id, self
-    );
 
     if instance_channel then
 	    instance_channel:fire(

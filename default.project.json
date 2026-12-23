@@ -7,6 +7,14 @@
       ".config":{
 	 "$path":"src/aliases/client.config.luau"
       },
+      "Assets":{
+        "$ignoreUnknownInstances":true,
+        "$className":"Folder",
+        "VFX":{
+          "$ignoreUnknownInstances":true,
+          "$className":"Folder"
+        }
+      },
       "Shared": {
         "$path": "src/shared"
       },

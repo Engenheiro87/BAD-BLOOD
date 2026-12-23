@@ -98,7 +98,13 @@ function EffectsHandler.freezeFighter(fighter, delta)
 
     if currentAnimation and currentAnimation.IsPlaying and delta>0 then
 
-	    local hitKeyframeTime = currentAnimation:GetTimeOfKeyframe("hit");
+	    local sucess, hitKeyframeTime = pcall(function()
+		    return currentAnimation:GetTimeOfKeyframe("hit");
+	    end);
+	    if not sucess then
+		    return;
+	    end;
+
         local oldSpeed = currentAnimation.Speed;
         if currentAnimation.TimePosition > hitKeyframeTime then
             return;

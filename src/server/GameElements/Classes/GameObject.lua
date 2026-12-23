@@ -76,7 +76,7 @@ function GameObject._connect_broadcast_events(self:GameObject_Instance)
         self:broadcast_death();
     end);
     
-    table.insert(connections, self.onDamaged:Connect(function()
+    table.insert(connections, self.onHealthChange:Connect(function(healthDelta)
         self:broadcast_damage(self.health);
     end));
     

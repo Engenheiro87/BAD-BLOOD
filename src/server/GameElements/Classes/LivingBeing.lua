@@ -12,7 +12,7 @@ function LivingBeing.new(health:number?, max_health:number?, immortal)
 
     -- signals
     self.onDied = Signal.new();
-    self.onDamaged = Signal.new();
+    self.onHealthChange = Signal.new();
 
     return self;
 end;
@@ -33,28 +33,33 @@ function LivingBeing:is_dead()
     return self.health<=0;
 end;
 
-function LivingBeing:take_damage(damage:number)
-    if self.immortal or self:is_dead() then
-        return 0;
-    end;
-    self.health = math.max(0, self.health-damage);
-    self.onDamaged:Fire(damage);
+function LivingBeing.setHealth(self:LivingBeing_Instance, health:number)
+    local oldHealth = self.health;
+    self.health = math.clamp(health, 0, self.max_health);
+    self.onHealthChange:Fire(self.health - oldHealth);
     local dead = self:is_dead();
     if dead then
         self.onDied:Fire();
     end;
+end;
+
+function LivingBeing:take_damage(damage:number)
+    if self.immortal or self:is_dead() then
+        return 0;
+    end;
+    self:setHealth(self.health-damage);
     return damage;
 end;
 
 function LivingBeing:heal(healing:number)
-    self.health = math.min(self.max_health, self.health+healing);
+    self:setHealth(self.health+healing);
 end;
 
 function LivingBeing:recover()
     --[[
         Completely recovers the LivingBeing to its MaxHealth.
     ]]
-    self.health = self.max_health;
+    self:setHealth(self.max_health);
 end;
 
 function LivingBeing:update_max_health(new_max:number, recover:boolean?)
@@ -73,7 +78,7 @@ type LivingBeing_fields = {
     health:number;
     max_health:number;
     onDied:typeof(Signal.new(...));
-    onDamaged:typeof(Signal.new(...));
+    onHealthChange:typeof(Signal.new(...));
 };
 
 export type LivingBeing_Instance = LivingBeing_fields & typeof(LivingBeing);

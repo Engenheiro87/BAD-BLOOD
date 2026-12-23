@@ -1,8 +1,11 @@
 local HitBox = require("@CombatApp/Classes/HitBox")
 local CombatService = require("@CombatApp/Services/CombatService")
+local SafeZoneService = require("@CombatApp/Services/SafeZoneService")
 local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
+local Physics = require("@CoreApp/Services/Physics")
 local GameObject = require("@GameElementsApp/Classes/GameObject")
 local Channel = require("@NetworkApp/Classes/Channel")
+local LivingBeing = require("@GameElementsApp/Classes/LivingBeing");
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local ResultIds = require("@Shared/Enums/ResultIds")
 local SignalNames = require("@Shared/Enums/SignalNames")
@@ -319,6 +322,18 @@ function Fighter.take_damage(self:Fighter_Instance, damage)
         self:calculateFinalDamage(damage)
     );
 
+end;
+
+function Fighter.setHealth(self:Fighter_Instance, newHealth)
+    LivingBeing.setHealth(self, newHealth);
+
+    local safeHealth = self.health >= SafeZoneService.MINIMUM_HEALTH_PERCENTAGE*self.max_health
+    local collisionGroup = 
+        safeHealth and Physics.GROUP_NAMES.safeZone or
+        Physics.GROUP_NAMES.unsafe
+    self:setCollisionGroup(
+	    collisionGroup
+    );
 end;
 
 type Fighter_fields = {

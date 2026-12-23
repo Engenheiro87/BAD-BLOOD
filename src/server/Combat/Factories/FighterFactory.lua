@@ -1,4 +1,5 @@
 local Fighter = require("@CombatApp/Classes/Fighter")
+local Physics = require("@CoreApp/Services/Physics");
 local HitBox = require("@CombatApp/Classes/HitBox")
 local CombatService = require("@CombatApp/Services/CombatService")
 local PlayerObject = require("@PlayersApp/Classes/PlayerObject")
@@ -17,6 +18,7 @@ function FighterFactory.createFighter(model:Model, params:fighterParams) : Fight
         params.power or FighterFactory.DEFAULTS.power, 
         params.resistance or FighterFactory.DEFAULTS.resistance
     );
+    newFighter:setCollisionGroup(Physics.GROUP_NAMES.safeZone);
     FighterFactory.createHitBox(newFighter);
 
     return newFighter;

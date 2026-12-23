@@ -1,10 +1,11 @@
 local CollectionService = game:GetService("CollectionService")
 
+local Physics = require("@CoreApp/Services/Physics")
 local WorldConfigs = require("@SharedConfigs/WorldConfigs")
 local SafeZoneService = {
     INITIALIZED = false;
     collectionTag = nil ::string;
-    zones = {}::{BasePart};
+    MINIMUM_HEALTH_PERCENTAGE = .75;
 };
 local self = SafeZoneService;
 
@@ -23,31 +24,30 @@ function SafeZoneService.initialize(zoneFolder:Folder)
 
     self.addParts(zoneFolder:GetChildren());
 
-    self.refreshZones();
-
 end;
 
 function SafeZoneService.addParts(parts:{BasePart})
 
     assert(self.INITIALIZED, "[SZ SERVICE]: Not initialized.");
     for _, part in parts do
-        part:AddTag(self.collectionTag);
+        self.addPartAsZone(part);
     end;
     
 end;
 
-function SafeZoneService.refreshZones()
+function SafeZoneService.addPartAsZone(part:BasePart)
+    part:AddTag(self.collectionTag);
+    part.CollisionGroup = Physics.GROUP_NAMES.safeZone;
+end;
 
-    assert(self.INITIALIZED, "[SZ SERVICE]: Not initialized.");
-    local zones = CollectionService:GetTagged(self.collectionTag);
-    self.zones = zones;
-    
+function SafeZoneService.getZones()
+    return CollectionService:GetTagged(self.collectionTag);
 end;
 
 function SafeZoneService.getSafeZoneInPosition(position:Vector3)
 
     assert(self.INITIALIZED, "[SZ SERVICE]: Not initialized.");
-    local zones = self.zones;
+    local zones = self.getZones();
 
     for _, zone:BasePart in zones do
         local result = self.isInZone(position, zone);

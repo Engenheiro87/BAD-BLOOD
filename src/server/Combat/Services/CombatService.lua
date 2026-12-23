@@ -1,6 +1,7 @@
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local HitBox = require("@CombatApp/Classes/HitBox")
+local SafeZoneService = require("@CombatApp/Services/SafeZoneService")
 local ReplicationService = require("@NetworkApp/Services/ReplicationService")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local SignalNames = require("@Shared/Enums/SignalNames")
@@ -57,10 +58,13 @@ function CombatService.onFighterHit(hitboxCallbackParams:HitBox.hitboxParams)
     local otherFighter = hitboxCallbackParams.object;
     local activateCallParams = hitboxCallbackParams.activateCallParams;
     local collisionCFrame = hitboxCallbackParams.roughCollisionCFrame;
+    local otherRoot:BasePart? = otherFighter and otherFighter:get_root();
 
     if not otherFighter or 
         otherFighter:getImmortal() or 
-        otherFighter:getState() == States.fighterStates.Stunned then
+        otherFighter:getState() == States.fighterStates.Stunned or
+        not otherRoot or
+        SafeZoneService.getSafeZoneInPosition(otherRoot.Position) then
         return;
     end;
     if not activateCallParams then

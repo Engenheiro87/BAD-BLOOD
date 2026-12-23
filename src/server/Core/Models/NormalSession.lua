@@ -3,6 +3,7 @@ local FighterFactory = require("@CombatApp/Factories/FighterFactory")
 local Container = require("@CoreApp/Classes/Container")
 local Session = require("@CoreApp/Classes/Session")
 local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
+local World = require("@GameElementsApp/Classes/World")
 local Channel = require("@NetworkApp/Classes/Channel")
 local CommandRouter = require("@NetworkApp/Classes/CommandRouter")
 local CombatCR = require("@NetworkApp/Models/CombatCR")
@@ -12,6 +13,7 @@ local States = require("@Shared/Enums/States")
 local types = require("@Shared/Enums/types")
 local InheritanceHandler = require("@Shared/Systems/InheritanceHandler")
 local PythonImported = require("@Shared/Systems/PythonImported")
+local WorldConfigs = require("@SharedConfigs/WorldConfigs")
 local NormalSession = {};
 NormalSession.__index = NormalSession;
 InheritanceHandler.inheritMethods(NormalSession, NormalSession, {Session});
@@ -25,7 +27,11 @@ function NormalSession.new() : NormalSession_Instance
         }
     );
     
-    self.map = nil; -- TODO: set a map
+    self.map = World.new(
+        workspace:WaitForChild("GameFolder"),
+        WorldConfigs.Default
+    );
+
     self.commandRouters = {
         combatCR = CombatCR.new();
     };
@@ -40,7 +46,7 @@ function NormalSession.new() : NormalSession_Instance
         return fighter.player and workspace or fightersDirectory;
     end);
     self:_init();
-    
+
     return self;
 end;
 
@@ -151,6 +157,7 @@ function NormalSession.serialize(self:NormalSession_Instance)
     local fighters = self.fighters;
     return {
         _type = types.Session;
+	    world = self.map:serialize();
         fighters = PythonImported.dict_comprehension(
             fighters:getAll(), 
             function(userId, fighter:Fighter.Fighter_Instance)
@@ -174,7 +181,7 @@ function NormalSession.clearPlayerFighter(self:NormalSession_Instance, playerObj
 end;
 
 type NormalSession_fields = {
-    map:any;
+    map:World.World_Instance;
     fighters:Container.Container_Instance;
     commandRouters:{[string]:CommandRouter.CommandRouter_Instance};
 };

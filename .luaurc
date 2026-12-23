@@ -1,8 +1,10 @@
-{
-        "aliases": {
+{   
+    "aliases": {
         "Shared":"./src/shared",
         "Server":"./src/server",
         "Client":"./src/client",
+
+        "SharedConfigs":"./src/shared/Configs",
 
         "ClientServices":"./src/shared/ClientServices",
         "Controllers":"./src/shared/ClientServices/Controllers",

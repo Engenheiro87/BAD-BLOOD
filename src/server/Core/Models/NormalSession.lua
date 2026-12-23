@@ -3,6 +3,7 @@ local FighterFactory = require("@CombatApp/Factories/FighterFactory")
 local Container = require("@CoreApp/Classes/Container")
 local Session = require("@CoreApp/Classes/Session")
 local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
+local Physics = require("@CoreApp/Services/Physics")
 local World = require("@GameElementsApp/Classes/World")
 local Channel = require("@NetworkApp/Classes/Channel")
 local CommandRouter = require("@NetworkApp/Classes/CommandRouter")
@@ -51,6 +52,7 @@ function NormalSession.new() : NormalSession_Instance
 end;
 
 function NormalSession._init(self:NormalSession_Instance)
+    self:initializeDependencies();
     local playerLoadingSignal:Channel.Channel_Instance = ObjectRegistry.get(
         types.Channel,
         SignalNames.PlayerFinishedLoading
@@ -66,6 +68,10 @@ function NormalSession._init(self:NormalSession_Instance)
             self:onPlayerJoin(playerObject);
         end
     );
+end;
+
+function NormalSession.initializeDependencies(self:NormalSession_Instance) : ()
+    Physics.initialize();
 end;
 
 function NormalSession.associatePlayerFighter(

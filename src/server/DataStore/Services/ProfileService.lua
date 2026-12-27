@@ -10,7 +10,7 @@ local ProfileService = {
     store = nil :: typeof(ProfileStore.New(...));
     profiles = {} ::{typeof(ProfileStore.New(...):StartSessionAsync(...))};
     leaderstatsValues = {
-        -- name in database : instance details
+        -- ADDRESS in database : instance details
         kills = {
             name = "Kills";
             instanceType = "IntValue";
@@ -25,7 +25,7 @@ local ProfileService = {
                 return data.deaths or 0;
             end;
         };
-    };
+    }::{[string]:{name:string, instanceType:string, getValue:({any})->(any)}};
 };
 
 local self = ProfileService;
@@ -66,6 +66,16 @@ end;
 function ProfileService.getProfile(userId:number)
 
     return self.profiles[userId];
+    
+end;
+
+function ProfileService.getLeaderStats(userId:number) : Folder?
+
+    local rPlayer = Players:GetPlayerByUserId(userId);
+    if not rPlayer then
+        return;
+    end;
+    return rPlayer:FindFirstChild("leaderstats");
     
 end;
 
@@ -127,7 +137,8 @@ function ProfileService.createLeaderstats(playerObject:PlayerObject.PlayerObject
         for baseName, instanceData in self.leaderstatsValues do
             local newInstance = Instance.new(instanceData.instanceType);
             newInstance.Value = instanceData.getValue(userData);
-            newInstance.Parent = rPlayer;
+	    newInstance.Name = instanceData.name;
+            newInstance.Parent = leaderstats;
         end;
     end;
 end;

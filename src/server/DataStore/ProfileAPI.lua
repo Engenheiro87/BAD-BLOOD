@@ -1,4 +1,3 @@
---!strict
 local ProfileService = require("@DataStoreApp/Services/ProfileService")
 local Validators = require("@DataStoreApp/Validators")
 
@@ -69,6 +68,29 @@ function ProfileAPI._getUserData(userId:number) : ({[string]:any}?, any)
     return data;
 end;
 
+function ProfileAPI._updateLeaderstats(userId:number, statName:string, newValue:any)
+
+    local statData = ProfileService.leaderstatsValues[statName];
+    if not statData then
+        return;
+    end;
+    
+    local leaderstats = ProfileService.getLeaderStats(userId);
+    if not leaderstats then
+        warn(`[PROFILE API]: Could not find leaderstats folder for userId = {userId}`);
+        return;
+    end;
+
+    local statInstance = leaderstats:FindFirstChild(statData.name);
+    if not statInstance then
+        warn(`[PROFILE API]: Could not find leaderstats instance \"{statData.name}\"`);
+        return;
+    end;
+
+    statInstance.Value = newValue;
+
+end;
+
 --
 
 -- API
@@ -131,6 +153,7 @@ function ProfileAPI.increment(
     end;
 
     parent[index] = newValue;
+    self._updateLeaderstats(userId, address, newValue);
 
     return true, nil;
 

@@ -1,5 +1,6 @@
 local Players = game:GetService("Players")
 
+local ProfileService = require("@DataStoreApp/Services/ProfileService")
 local Knit = require("@Packages/Knit");
 local Signal = require("@Packages/_Index/sleitnick_comm@1.0.1/Signal")
 local PlayerObject = require("@PlayersApp/Classes/PlayerObject")
@@ -21,6 +22,8 @@ function PlayerService:KnitStart()
 
     self.__players = {};
     self.__respawnConnections = {};
+
+    ProfileService.initialize();
 
     for _, player in Players:GetPlayers() do
 		self:create_player(player);
@@ -74,15 +77,17 @@ function PlayerService:create_player(player:Player):PlayerObject.PlayerObject_In
         local new_player = PlayerObject.new(player);
         self.__players[player.UserId] = new_player;
 
+        ProfileService.onPlayerAdded(new_player);
         return new_player;
     end;
     return;
 end;
 
 function PlayerService:remove_player(user_id:number)
-    local _player = self:get_player(user_id);
+    local player = self:get_player(user_id);
     -- if you want to implement a destroy function here.
     self.__players[user_id] = nil;
+    ProfileService.onPlayerRemoved(player);
 end;
 
 function PlayerService:kick_player(user_id:number, message:string)

@@ -106,6 +106,10 @@ function PlayerObject.getCFrame(self:PlayerObject_Instance) : (CFrame?)
     return character:GetBoundingBox();
 end;
 
+function PlayerObject.getRobloxPlayer(self:PlayerObject_Instance) : (Player)
+    return self.player;
+end;
+
 -- static methods
 function PlayerObject.get_user_info(user_id):{}
     local _sucess, result = pcall(function()

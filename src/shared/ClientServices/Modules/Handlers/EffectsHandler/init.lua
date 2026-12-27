@@ -214,7 +214,7 @@ function EffectsHandler.parseImpactParams(params:impactParams)
                     }
                 } or nil;
         });
-        hapticIntensity = .165*params.impactForce;
+        hapticIntensity = .3*params.impactForce;
         vfxRecipeId = VFX_PER_IMPACT_TYPE[params.impactType];
     }
 

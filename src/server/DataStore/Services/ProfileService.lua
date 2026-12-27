@@ -108,8 +108,6 @@ function ProfileService.createProfile(player:PlayerObject.PlayerObject_Instance)
         
             self.setProfile(userId, profile);
             self.createLeaderstats(player, profile.Data);
-            print(`Profile loaded for {player.display_name}!`);
-	    print("Profile =", profile);
 
         else
             -- The robloxPlayer has left before the profile session started
@@ -158,7 +156,6 @@ function ProfileService.onPlayerRemoved(playerObject:PlayerObject.PlayerObject_I
     local profile = self.getProfile(userId);
 
     if profile ~= nil then
-	    print(`Ending session for player {playerObject.user_id}`);
         profile:EndSession();
     end;
     

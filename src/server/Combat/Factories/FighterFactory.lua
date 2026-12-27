@@ -17,9 +17,13 @@ function FighterFactory.createFighter(model:Model, params:fighterParams) : Fight
         model, 
         params.power or FighterFactory.DEFAULTS.power, 
         params.resistance or FighterFactory.DEFAULTS.resistance
-    );
+    )::Fighter.Fighter_Instance;
     newFighter:setCollisionGroup(Physics.GROUP_NAMES.safeZone);
     FighterFactory.createHitBox(newFighter);
+    
+    newFighter.onDied:Connect(function()
+        CombatService.onFighterDied(newFighter);
+    end);
 
     return newFighter;
 

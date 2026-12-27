@@ -5,6 +5,7 @@ const ERRORS = {
     TYPE_MISMATCH = "TYPE_MISMATCH";
     UNDER_ZERO = "UNDER_ZERO";
     ISNOT_NUMBER = "ISNOT_NUMBER";
+    NOT_INTEGER = "NOT_INTEGER";
 };
 
 const CONSTRAINTS = {
@@ -18,6 +19,13 @@ const CONSTRAINTS = {
                 true
             else
                 false, ERRORS.ISNOT_NUMBER;
+    end;
+    isInteger = function(value)
+        return 
+            if value == math.round(value) then
+                true
+            else 
+                false, ERRORS.NOT_INTEGER;
     end;
 }
 

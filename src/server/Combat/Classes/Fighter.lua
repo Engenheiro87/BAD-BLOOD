@@ -46,6 +46,8 @@ function Fighter.new(model, power, resistance) : Fighter_Instance
     self.actionVersion = 0;
     self.stunToken = 0;
 
+    self.lastHitLogId = nil;
+
     self:init();
     
     return self;
@@ -306,6 +308,19 @@ function Fighter.calculateFinalDamage(self:Fighter_Instance, intentDamage) : (nu
     return finalDamage;
 end;
 
+function Fighter.destroy(self:Fighter_Instance) : ()
+    if self.lastHitLogId then
+        local log = ObjectRegistry.get(
+            types.Log,
+            self.lastHitLogId
+        );
+        if log then
+            log:destroy();
+        end;
+    end;
+    GameObject.destroy(self);
+end;
+
 function Fighter.take_damage(self:Fighter_Instance, damage)
     
     local currentState = self:getState();
@@ -347,6 +362,7 @@ type Fighter_fields = {
     moveCooldowns:{[any]:number};
     actionVersion:number;
     stunToken:number;
+    lastHitLogId:string;
 };
 
 export type Fighter_Instance = Fighter_fields &

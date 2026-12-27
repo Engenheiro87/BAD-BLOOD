@@ -2,7 +2,10 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local HitBox = require("@CombatApp/Classes/HitBox")
 local SafeZoneService = require("@CombatApp/Services/SafeZoneService")
+local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
+local CombatStoreAPI = require("@DataStoreApp/Models/CombatStoreAPI")
 local ReplicationService = require("@NetworkApp/Services/ReplicationService")
+local LoggingService = require("@Server/Logs/Services/LoggingService")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local SignalNames = require("@Shared/Enums/SignalNames")
 local States = require("@Shared/Enums/States")
@@ -86,6 +89,12 @@ function CombatService.onFighterHit(hitboxCallbackParams:HitBox.hitboxParams)
             impactForce = impactForce;
         }
     );
+
+    LoggingService.logFighterHit(
+        attacker,
+        otherFighter,
+        damageTaken
+    );
     
     ReplicationService.fireWithinRadius(
         SignalNames.EventSignal,
@@ -142,6 +151,46 @@ function CombatService.applyBalanceSpeed(
     );
     
 end;
+
+function CombatService.getFighterById(fighterId)
+
+    return ObjectRegistry.get(
+        types.Fighter,
+        fighterId
+    );
+    
+end;
+
+function CombatService.onFighterDied(deadFigther)
+
+    local hitLog = deadFigther.lastHitLogId;
+    if not hitLog then
+        return;
+    end;
+
+    local log = LoggingService.getLog(hitLog);
+    local logData = log and log:getData();
+    
+    if not logData then
+        return;
+    end;
+
+    local killerFighter = CombatService.getFighterById(
+        logData.attackerId
+    );
+    if killerFighter and killerFighter.player then
+        CombatService.giveKillsToPlayer(killerFighter.player, 1);
+    end;
+
+end;
+
+function CombatService.giveKillsToPlayer(playerObject, killCount)
+
+    CombatStoreAPI.incrementKills(playerObject, killCount);
+    
+end;
+
+
 
 export type impactData = {
     hitTime:number;

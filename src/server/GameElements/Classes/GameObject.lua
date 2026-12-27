@@ -15,7 +15,7 @@ local GameObject = {};
 GameObject.__index = GameObject;
 InheritanceHandler.inheritMethods(GameObject, GameObject, {Model3D, LivingBeing, StateClass});
 
-DAMAGE_HUMANOID = false;
+DAMAGE_HUMANOID = true;
 
 function GameObject.new(props:GameObject_props) : GameObject_Instance
 

@@ -32,6 +32,11 @@ return {
                 [controllingTypes.gamepad] = Enum.KeyCode.ButtonX;
             }
         }
+    }::{
+        [any]:{
+            keyCodes:{[any]:Enum.KeyCode};
+            inputTypes:{[any]:Enum.InputType}
+        }
     }
 
 }

@@ -49,7 +49,7 @@ function CombatControls.connectAction(
         KeybindsLibrary.CombatControls[moveId].inputTypes;
 
     local action = BindedAction.new({
-        onStart = function(setCooldownEndTime)
+        onStart = function()
             local promptMethod =
                 if actionType == ACTION_TYPES.attack then
                     combatController.promptAttack
@@ -58,12 +58,11 @@ function CombatControls.connectAction(
 
             return promptMethod(
                 combatController,
-                moveId,
-                setCooldownEndTime
+                moveId
             );
         end;
         preValidation = function() : (boolean?)
-            return combatController:canAttack();
+            return combatController:canUseMove(moveId);
         end;
         keyCodes = PythonImported.get_values(keyCodes);
         inputTypes = inputTypes and PythonImported.get_values(inputTypes);

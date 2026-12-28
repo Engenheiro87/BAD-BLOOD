@@ -11,6 +11,7 @@ local InputController = require("@Controllers/InputController")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local SignalNames = require("@Shared/Enums/SignalNames")
 local types = require("@Shared/Enums/types")
+local UI = require("@UI")
 local ClientSystem = {};
 ClientSystem.__index = ClientSystem;
 
@@ -257,12 +258,18 @@ function ClientSystem.setLocalFighterController(self:ClientSystem_Instance, figh
     
     -- cleans previous fighter
     if previousFighter then
+        UI.unmountScreen(previousFighter.id);
         previousFighter:setAsLocal(false);
     end
 
     -- starts new one
     if fighterController then
         fighterController:setAsLocal(true);
+        UI.mountScreen(
+            UI.SCREENS.combatScreen, 
+            fighterController.id,
+            self.gameplayControllers.combatController
+        );
     end;
 
     inputController:setContext(

@@ -11,7 +11,6 @@ return {
             };
             inputTypes = {
                 Enum.UserInputType.MouseButton1;
-                Enum.UserInputType.Touch;
             };
         };
         [MoveLibrary.MOVES.LowKick] = {

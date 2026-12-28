@@ -5,6 +5,7 @@ local ControllerRegistry = require("@ClientUtils/ControllerRegistry");
 local SessionController = require("@Controllers/SessionController")
 local Knit = require("@Packages/Knit")
 local ControllerFactory = require("@ClientUtils/ControllerFactory");
+local CombatController = require("@Controllers/CombatController")
 local FighterController = require("@Controllers/FighterController")
 local InputController = require("@Controllers/InputController")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
@@ -29,7 +30,14 @@ function ClientSystem.new() : ClientSystem_Instance
             return self.localFighter;
         end;
     };
-    self.inputController = InputController.new(self.descendantsDependencies);
+    self.gameplayControllers = {
+        combatController = 
+            CombatController.new(self.descendantsDependencies);
+    };
+    self.inputController = InputController.new(
+        self.descendantsDependencies,
+        self.gameplayControllers
+    );
     self.signalRoutes = {
         [SignalNames.SessionSnapshot] = self.onSessionSnapshot;
         [SignalNames.InstanceSignal] = self.onInstanceSignal;

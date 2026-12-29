@@ -77,7 +77,7 @@ function MovementController.spawnConstraints(self:MovementController_Instance) :
     local rootOrientation = Instance.new("AlignOrientation");
     rootOrientation.Mode = Enum.OrientationAlignmentMode.OneAttachment;
     rootOrientation.Attachment0 = attachment0;
-    rootOrientation.Responsiveness = 20;
+    rootOrientation.Responsiveness = 40;
     rootOrientation.AlignType = Enum.AlignType.PrimaryAxisParallel;
     rootOrientation.Parent = rootPart;
     rootOrientation.Enabled = self:getShiftLockEnabled();

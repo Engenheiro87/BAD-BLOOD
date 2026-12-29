@@ -11,8 +11,18 @@ local FighterFactory = {
     }
 };
 
+const UNWANTED_HUMANOID_STATES = {
+    Enum.HumanoidStateType.FallingDown;
+    Enum.HumanoidStateType.Ragdoll;
+};
+
 function FighterFactory.createFighter(model:Model, params:fighterParams) : Fighter.Fighter_Instance
     
+	if not model then
+		warn("[FIGHTER FACTORY]: Attempt to create fighter without model");
+		return;
+	end;
+    FighterFactory.prepareFighterModel(model);
     local newFighter = Fighter.new(
         model, 
         params.power or FighterFactory.DEFAULTS.power, 
@@ -27,6 +37,23 @@ function FighterFactory.createFighter(model:Model, params:fighterParams) : Fight
 
     return newFighter;
 
+end;
+
+function FighterFactory.prepareFighterModel(model:Model)
+
+    local healthScript = model:FindFirstChild("Health");
+    local humanoid = model:FindFirstChildOfClass("Humanoid");
+    if healthScript then
+        healthScript:Destroy();
+    end;
+
+    -- TODO: review this when implementing ragdoll
+    if humanoid then
+        for _, state in UNWANTED_HUMANOID_STATES do
+            humanoid:SetStateEnabled(state, false);
+        end;
+    end;
+    
 end;
 
 function FighterFactory.createHitBox(fighter:Fighter.Fighter_Instance)

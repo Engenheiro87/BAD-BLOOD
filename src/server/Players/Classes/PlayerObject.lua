@@ -48,6 +48,10 @@ function PlayerObject.onRespawn(self:PlayerObject_Instance, newCharacter:Model)
     
 end;
 
+function PlayerObject.getCharacter(self:PlayerObject_Instance)
+	return self.character or self.player.Character or self.player.CharacterAdded:Wait();
+end;
+
 function PlayerObject:get_data(data_name:string?, default_value:any?) : any
     if not data_name then
         return self.profile_data;
@@ -99,7 +103,7 @@ function PlayerObject.getFighterObject(self:PlayerObject_Instance)
 end;
 
 function PlayerObject.getCFrame(self:PlayerObject_Instance) : (CFrame?)
-    local character = self.character;
+    local character = self:getCharacter();
     if not character then
         return;
     end;

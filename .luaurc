@@ -8,6 +8,8 @@
 
         "ClientServices":"./src/shared/ClientServices",
         "Controllers":"./src/shared/ClientServices/Controllers",
+        "Modules":"./src/shared/ClientServices/Modules",
+        "UI":"./src/shared/ClientServices/UI",
         "ClientUtils":"./src/shared/ClientServices/Utils",
 
         "Packages": "./Packages",

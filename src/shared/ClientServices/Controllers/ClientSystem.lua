@@ -5,11 +5,14 @@ local ControllerRegistry = require("@ClientUtils/ControllerRegistry");
 local SessionController = require("@Controllers/SessionController")
 local Knit = require("@Packages/Knit")
 local ControllerFactory = require("@ClientUtils/ControllerFactory");
+local CombatController = require("@Controllers/CombatController")
 local FighterController = require("@Controllers/FighterController")
 local InputController = require("@Controllers/InputController")
+local MovementController = require("@Controllers/MovementController")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local SignalNames = require("@Shared/Enums/SignalNames")
 local types = require("@Shared/Enums/types")
+local UIManager = require("@UI")
 local ClientSystem = {};
 ClientSystem.__index = ClientSystem;
 
@@ -29,7 +32,19 @@ function ClientSystem.new() : ClientSystem_Instance
             return self.localFighter;
         end;
     };
-    self.inputController = InputController.new(self.descendantsDependencies);
+    self.gameplayControllers = {
+        combatController = 
+            CombatController.new(self.descendantsDependencies);
+        movementController =
+            MovementController.new(self.descendantsDependencies);
+    };
+    self.inputController = InputController.new(
+        self.descendantsDependencies,
+        self.gameplayControllers
+    );
+    self.uiManager = UIManager.new({
+        inputController = self.inputController
+    });
     self.signalRoutes = {
         [SignalNames.SessionSnapshot] = self.onSessionSnapshot;
         [SignalNames.InstanceSignal] = self.onInstanceSignal;
@@ -61,9 +76,20 @@ function ClientSystem.run(self:ClientSystem_Instance)
         SignalNames.PlayerFinishedLoading
     );
     self:loadSignalRoutes();
+    self:loadStarterGui();
 
     -- telling the server we're ready.
     finishedLoadingSignal:Fire();
+end;
+
+function ClientSystem.loadStarterGui(self:ClientSystem_Instance) : ()
+
+    self.uiManager:mountScreen(
+        UIManager.SCREENS.movementScreen, 
+        nil, 
+        self.gameplayControllers.movementController
+    );
+    
 end;
 
 function ClientSystem.waitForDependencies(self:ClientSystem_Instance)
@@ -249,12 +275,18 @@ function ClientSystem.setLocalFighterController(self:ClientSystem_Instance, figh
     
     -- cleans previous fighter
     if previousFighter then
+        self.uiManager:unmountScreen(previousFighter.id);
         previousFighter:setAsLocal(false);
     end
 
     -- starts new one
     if fighterController then
         fighterController:setAsLocal(true);
+        self.uiManager:mountScreen(
+            UIManager.SCREENS.combatScreen,
+            fighterController.id,
+            self.gameplayControllers.combatController
+        );
     end;
 
     inputController:setContext(
@@ -275,6 +307,7 @@ type ClientSystem_fields = {
     localFighter:FighterController.FighterController_Instance?;
     inputController:InputController.InputController_Instance;
     descendantsDependencies:{[string]:any};
+    uiManager:UIManager.UIManager_Instance;
 };
 
 export type ClientSystem_Instance = ClientSystem_fields &

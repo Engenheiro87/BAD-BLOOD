@@ -75,6 +75,9 @@ end;
 
 function BindedAction.isOnCooldown(self:BindedAction_Instance)
     local cooldownEndTime = self.cooldownEnd;
+    if cooldownEndTime <=0 then
+        return false;
+    end;
     return workspace:GetServerTimeNow()<=cooldownEndTime;
 end;
 

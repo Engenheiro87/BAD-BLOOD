@@ -14,7 +14,7 @@ local Constraints = require("@Shared/Libraries/Constraints")
 local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
 local CombatService = {
     DEFAULT_SPEED = StarterPlayer.CharacterWalkSpeed;
-    FREEZE_DURATION = .2;
+    FREEZE_DURATION = .3;
 };
 
 function CombatService.getImpactType(impactData:impactData)

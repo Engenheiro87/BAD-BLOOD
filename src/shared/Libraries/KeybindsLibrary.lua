@@ -3,6 +3,13 @@ local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
 local controllingTypes = types.ControllingTypes;
 return {
     
+    ShiftLockToggle = {
+        keyCodes = {
+            Enum.KeyCode.LeftShift;
+            Enum.KeyCode.RightShift;
+            Enum.KeyCode.ButtonL3;
+        };
+    };
     CombatControls = {
         [MoveLibrary.MOVES.Punch] = {
             keyCodes = {
@@ -11,7 +18,6 @@ return {
             };
             inputTypes = {
                 Enum.UserInputType.MouseButton1;
-                Enum.UserInputType.Touch;
             };
         };
         [MoveLibrary.MOVES.LowKick] = {
@@ -31,6 +37,11 @@ return {
                 [controllingTypes.keyboard] = Enum.KeyCode.F;
                 [controllingTypes.gamepad] = Enum.KeyCode.ButtonX;
             }
+        }
+    }::{
+        [any]:{
+            keyCodes:{[any]:Enum.KeyCode};
+            inputTypes:{[any]:Enum.InputType}
         }
     }
 

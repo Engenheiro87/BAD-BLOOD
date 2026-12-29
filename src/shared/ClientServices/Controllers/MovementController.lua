@@ -7,9 +7,8 @@ local TweenBased = require("@UI/Libraries/Animations/TweenBased")
 local MovementController = {};
 MovementController.__index = MovementController;
 
-const shiftLockAttributeTag = "shiftLockEnabled";
 const defaultHumanoidOffset = Vector3.zero;
-const shoulderHumanoidOffset = Vector3.new(1.75, 0, 0);
+const shoulderHumanoidOffset = Vector3.new(0, 0, 0);
 const RENDER_NAME = "MovementShiftLock";
 
 function MovementController.new(dependencies) : MovementController_Instance
@@ -18,7 +17,13 @@ function MovementController.new(dependencies) : MovementController_Instance
     self.dependencies = dependencies;
     self.animations = {};
     self.shiftLockCooldown = 0;
+    self.shiftLockEnabled = false;
+    
     self.onShiftLockChanged = Signal.new();
+
+    self.constraints = {};
+
+    self.connections = {};
 
     self:_init();
     
@@ -26,6 +31,12 @@ function MovementController.new(dependencies) : MovementController_Instance
 end;
 
 function MovementController._init(self:MovementController_Instance) : ()
+
+    local connections = self.connections;
+    
+    connections["characterSwap"] = Players.LocalPlayer.CharacterAdded:Connect(function(newCharacter: Model)
+        self:onCharacterAdded(newCharacter);
+    end);
 
     local animations = self.animations;
     animations.shoulderAnimation = function(humanoid, newValue)
@@ -36,7 +47,50 @@ function MovementController._init(self:MovementController_Instance) : ()
             .3
         )(newValue);
     end;
+
+    self:spawnConstraints();
     
+end;
+
+function MovementController._resetConstraints(self:MovementController_Instance) : ()
+    for _, v in pairs(self.constraints) do
+        if v.Parent ~= nil then
+            v:Destroy();
+        end;
+    end;
+    self:spawnConstraints();
+end;
+
+function MovementController.spawnConstraints(self:MovementController_Instance) : ()
+    local constraints = {};
+    
+    local _, rootPart = self:_getCharacterComponents();
+
+    if not rootPart then
+        return;
+    end;
+    
+    local attachment0 = Instance.new("Attachment");
+    attachment0.Parent = rootPart;
+    constraints["attachment0"] = attachment0;
+    
+    local rootOrientation = Instance.new("AlignOrientation");
+    rootOrientation.Mode = Enum.OrientationAlignmentMode.OneAttachment;
+    rootOrientation.Attachment0 = attachment0;
+    rootOrientation.Responsiveness = 20;
+    rootOrientation.AlignType = Enum.AlignType.PrimaryAxisParallel;
+    rootOrientation.Parent = rootPart;
+    rootOrientation.Enabled = self:getShiftLockEnabled();
+    constraints["rootOrientation"] = rootOrientation;
+
+    self.constraints = constraints;
+end;
+    
+
+function MovementController.onCharacterAdded(self:MovementController_Instance, newCharacter:Model) : ()
+	newCharacter:WaitForChild("HumanoidRootPart");
+    self:_resetConstraints();
+    self:applyShiftLock(self:getShiftLockEnabled());
 end;
 
 function MovementController.isShiftLockOnCooldown(self:MovementController_Instance) : (boolean)
@@ -61,16 +115,9 @@ function MovementController._getCharacterComponents(self:MovementController_Inst
 
 end;
 
-function MovementController.setShiftLockEnabled(self:MovementController_Instance, enabled:boolean) : ()
-    if self:isShiftLockOnCooldown() then
-        return;
-    end;
+function MovementController.applyShiftLock(self:MovementController_Instance, enabled) : ()
 
     local animations = self.animations;
-    local character = self:getCurrentCharacter();
-    if not character then
-        return;
-    end;
 
     local humanoid, rootPart = self:_getCharacterComponents();
     if not humanoid or (not rootPart) then
@@ -93,15 +140,29 @@ function MovementController.setShiftLockEnabled(self:MovementController_Instance
                 Enum.MouseBehavior.Default;
     end;
 
-    if enabled then
-        self:bindStep();
-    else
-        self:unbindStep();
+    if self.shiftLockEnabled ~= enabled then
+        if enabled then
+            self:bindStep();
+        else
+            self:unbindStep();
+        end;
+    end;
+    local rootOrientation = self.constraints["rootOrientation"];
+    if rootOrientation then
+        rootOrientation.Enabled = enabled;
     end;
     
-    character:SetAttribute(shiftLockAttributeTag, enabled);
+end;
+
+function MovementController.setShiftLockEnabled(self:MovementController_Instance, enabled:boolean) : ()
+    if self:isShiftLockOnCooldown() then
+        return;
+    end;
+
+    self:applyShiftLock(enabled);
+    self.shiftLockEnabled = enabled;
     self.onShiftLockChanged:Fire(enabled);
-    self.shiftLockCooldown = tick()+.5;
+    self.shiftLockCooldown = tick()+.5;    
 end;
 
 function MovementController.unbindStep(self:MovementController_Instance) : ()
@@ -109,14 +170,14 @@ function MovementController.unbindStep(self:MovementController_Instance) : ()
 end;
 
 function MovementController.bindStep(self:MovementController_Instance) : ()
-    local humanoid, rootPart = self:_getCharacterComponents();
-    if not humanoid or (not rootPart) then
-        return;
-    end;
     RunService:BindToRenderStep(
         RENDER_NAME,
         Enum.RenderPriority.Character.Value + 1,
         function()
+            local humanoid, rootPart = self:_getCharacterComponents();
+            if not humanoid or (not rootPart) then
+                return;
+            end;
     
             if not self:getShiftLockEnabled() or not rootPart.Parent then
                 return
@@ -139,11 +200,15 @@ function MovementController.bindStep(self:MovementController_Instance) : ()
             if horizontalDirection.Magnitude < 0.001 then
                 return
             end
-    
-            rootPart.CFrame = CFrame.lookAt(
-                rootPart.Position,
-                rootPart.Position + horizontalDirection
-            )
+
+            local constraint = self.constraints["rootOrientation"];
+            
+            if constraint then
+                constraint.CFrame = CFrame.lookAt(
+                    rootPart.Position,
+                    rootPart.Position + horizontalDirection
+                );
+            end;
     
         end
     )
@@ -154,12 +219,7 @@ function MovementController.getCurrentCharacter(self:MovementController_Instance
 end;
 
 function MovementController.getShiftLockEnabled(self:MovementController_Instance) : (boolean)
-    local character = self:getCurrentCharacter();
-    if not character then
-        return false;
-    end;
-
-    return character:GetAttribute(shiftLockAttributeTag) or false;
+    return self.shiftLockEnabled;
 end;
 
 function MovementController.toggleShiftLock(self:MovementController_Instance) : ()
@@ -169,11 +229,13 @@ function MovementController.toggleShiftLock(self:MovementController_Instance) : 
 end;
 
 type MovementController_fields = {
+    connections:{[any]:RBXScriptConnection};
     dependencies:{[string]:any};
     shiftLockEnabled:boolean;
     animations:{[string]:(any)->()};
     shiftLockCooldown:number;
     onShiftLockChanged:any;
+    constraints:{[string]:Constraint}
 };
 
 export type MovementController_Instance = MovementController_fields &

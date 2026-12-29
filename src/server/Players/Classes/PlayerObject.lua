@@ -103,7 +103,7 @@ function PlayerObject.getFighterObject(self:PlayerObject_Instance)
 end;
 
 function PlayerObject.getCFrame(self:PlayerObject_Instance) : (CFrame?)
-    local character = self.character;
+    local character = self:getCharacter();
     if not character then
         return;
     end;

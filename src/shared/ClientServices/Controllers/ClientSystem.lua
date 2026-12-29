@@ -8,6 +8,7 @@ local ControllerFactory = require("@ClientUtils/ControllerFactory");
 local CombatController = require("@Controllers/CombatController")
 local FighterController = require("@Controllers/FighterController")
 local InputController = require("@Controllers/InputController")
+local MovementController = require("@Controllers/MovementController")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local SignalNames = require("@Shared/Enums/SignalNames")
 local types = require("@Shared/Enums/types")
@@ -34,6 +35,8 @@ function ClientSystem.new() : ClientSystem_Instance
     self.gameplayControllers = {
         combatController = 
             CombatController.new(self.descendantsDependencies);
+        movementController =
+            MovementController.new(self.descendantsDependencies);
     };
     self.inputController = InputController.new(
         self.descendantsDependencies,

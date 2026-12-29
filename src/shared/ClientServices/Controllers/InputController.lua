@@ -3,6 +3,7 @@ local chatInputBarConfig = TextChatService:WaitForChild("ChatInputBarConfigurati
 
 local UserInputService = game:GetService("UserInputService")
 local CombatControls = require("@Modules/Input/Controls/CombatControls");
+local MovementControls = require("@Modules/Input/Controls/MovementControls");
 local BindedAction = require("@Modules/Input/BindedAction");
 local Signal = require("@Packages/_Index/sleitnick_comm@1.0.1/Signal")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
@@ -33,6 +34,11 @@ function InputController._init(self:InputController_Instance)
         self, 
         self.dependencies,
         self.gameplayControllers
+    );
+    MovementControls.connect(
+	    self,
+	    self.dependencies,
+	    self.gameplayControllers
     );
 
 end;

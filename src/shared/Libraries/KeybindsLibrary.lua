@@ -3,6 +3,13 @@ local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
 local controllingTypes = types.ControllingTypes;
 return {
     
+    ShiftLockToggle = {
+        keyCodes = {
+            Enum.KeyCode.LeftShift;
+            Enum.KeyCode.RightShift;
+            Enum.KeyCode.ButtonL3;
+        };
+    };
     CombatControls = {
         [MoveLibrary.MOVES.Punch] = {
             keyCodes = {

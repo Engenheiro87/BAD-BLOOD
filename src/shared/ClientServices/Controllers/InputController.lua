@@ -4,6 +4,7 @@ local chatInputBarConfig = TextChatService:WaitForChild("ChatInputBarConfigurati
 local UserInputService = game:GetService("UserInputService")
 local CombatControls = require("@Modules/Input/Controls/CombatControls");
 local BindedAction = require("@Modules/Input/BindedAction");
+local Signal = require("@Packages/_Index/sleitnick_comm@1.0.1/Signal")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local InputController = {};
 InputController.__index = InputController;
@@ -16,6 +17,9 @@ function InputController.new(dependencies, gameplayControllers) : InputControlle
     self.connections = {};
     self.dependencies = dependencies;
     self.gameplayControllers = gameplayControllers;
+    self.preferredInput = UserInputService.PreferredInput;
+
+    self.onInputSwitch = Signal.new();
 
     self:_init();
 
@@ -35,6 +39,11 @@ end;
 
 function InputController._connectEvents(self:InputController_Instance)
     local connections = self.connections;
+
+    connections["preferredInputWatch"] = UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function(...)
+        self.preferredInput = UserInputService.PreferredInput;
+        self.onInputSwitch:Fire(self.preferredInput);
+    end);
     
     -- KEY CODE BASED INPUT
     connections["inputBegan"] = UserInputService.InputBegan:Connect(function(inputObject: InputObject, processed: boolean)
@@ -102,6 +111,10 @@ function InputController._connectEvents(self:InputController_Instance)
         
     end);
     
+end;
+
+function InputController.getPreferredInput(self:InputController_Instance) : (Enum.PreferredInput)
+    return self.preferredInput;
 end;
 
 function InputController.shouldIgnoreAction(
@@ -183,6 +196,8 @@ type InputController_fields = {
     connections:{[string]:RBXScriptConnection};
     dependencies:{any};
     gameplayControllers:{[string]:any};
+    preferredInput:Enum.PreferredInput;
+    onInputSwitch:typeof(Signal.new(...));
 };
 
 export type InputController_Instance = InputController_fields &

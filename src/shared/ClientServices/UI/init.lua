@@ -1,4 +1,7 @@
+local Fusion = require("@Packages/Fusion")
+local UIContract = require("@UI/Libraries/UIContract")
 local CombatUI = require("@UI/Screens/CombatScreen")
+
 const SCREENS = {
     combatScreen = 0;
 };
@@ -6,53 +9,92 @@ const SCREEN_ROUTER = {
     [SCREENS.combatScreen] = CombatUI;
 };
 
-local UI = {
-    INITIALIZED = false;
+local UIManager = {
     SCREENS = SCREENS;
-
-    Instantiated = {};
 };
-local self = UI;
+UIManager.__index = UIManager;
 
-function UI.init()
-    if self.INITIALIZED then
-        return;
-    end;
-    self.INITIALIZED = true;
+function UIManager.new(dependencies) : UIManager_Instance
+    local self = setmetatable({}, UIManager);
+    
+    self.localContract = UIContract.createContract();
+    self.dependencies = dependencies;
+    self.flags = {
+        preferredInput = self.localContract.scope:Value(
+            dependencies.inputController:getPreferredInput()
+        );
+    };
+    self.instantiated = {};
+    self.connections = {};
+    
+    self:_init();
+
+    return self;
+end;
+
+function UIManager._init(self:UIManager_Instance) : ()
+    self:_connectEvents();
+end;
+
+function UIManager._connectEvents(self:UIManager_Instance) : ()
+    local connections = self.connections;
+    connections['inputWatch'] = self.dependencies.inputController.onInputSwitch:Connect(function(newInput)
+	self.flags.preferredInput:set(newInput);
+    end);
 end;
 
 -- INTERNAL
-function UI.getScreenModule(screenId)
+function UIManager.getScreenModule(screenId)
     return SCREEN_ROUTER[screenId];
 end;
 --
 
 -- API
-function UI.getMountedScreen(screenId)
-    return self.Instantiated[screenId];
+function UIManager.getMountedScreen(self:UIManager_Instance, screenId)
+    return self.instantiated[screenId];
 end;
-function UI.mountScreen(screenId, name, ...)
 
-    local screen = self.getScreenModule(screenId);
+function UIManager.mountScreen(
+        self:UIManager_Instance,
+        screenId, 
+        name, ...
+    )
+
+    local screen = UIManager.getScreenModule(screenId);
     if not screen then
         warn(`[UI]: Could not find screen module for screen id = {screenId}`);
         return;
     end;
 
-    local mounted = screen.mount(...);
+    local mounted = screen.mount(
+        {
+            flags = self.flags;
+        },
+        ...
+    );
     if name then
-    	self.Instantiated[name] = mounted;
+    	self.instantiated[name] = mounted;
     end;
     return mounted;
     
 end;
-function UI.unmountScreen(instantiatedId)
-    local screen = self.getMountedScreen(instantiatedId);
+function UIManager.unmountScreen(self:UIManager_Instance, instantiatedId)
+    local screen = self:getMountedScreen(instantiatedId);
     if screen then
         screen.unmount();
     end;
-    self.Instantiated[instantiatedId] = nil;
+    self.instantiated[instantiatedId] = nil;
 end;
 --
 
-return UI;
+type UIManager_fields = {
+    dependencies:{[string]:any};
+    flags:{[string]:typeof(Fusion.Value(...))};
+    instantiated:{[any]:any};
+    connections:{[string]:RBXScriptConnection};
+    localContract:UIContract.fusionContract;
+};
+export type UIManager_Instance = UIManager_fields &
+typeof(UIManager);
+
+return UIManager;

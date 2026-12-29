@@ -76,9 +76,20 @@ function ClientSystem.run(self:ClientSystem_Instance)
         SignalNames.PlayerFinishedLoading
     );
     self:loadSignalRoutes();
+    self:loadStarterGui();
 
     -- telling the server we're ready.
     finishedLoadingSignal:Fire();
+end;
+
+function ClientSystem.loadStarterGui(self:ClientSystem_Instance) : ()
+
+    self.uiManager:mountScreen(
+        UIManager.SCREENS.movementScreen, 
+        nil, 
+        self.gameplayControllers.movementController
+    );
+    
 end;
 
 function ClientSystem.waitForDependencies(self:ClientSystem_Instance)

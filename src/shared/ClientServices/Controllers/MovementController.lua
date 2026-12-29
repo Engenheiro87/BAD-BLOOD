@@ -2,6 +2,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Signal = require("@Packages/_Index/sleitnick_comm@1.0.1/Signal")
 local TweenBased = require("@UI/Libraries/Animations/TweenBased")
 local MovementController = {};
 MovementController.__index = MovementController;
@@ -17,6 +18,7 @@ function MovementController.new(dependencies) : MovementController_Instance
     self.dependencies = dependencies;
     self.animations = {};
     self.shiftLockCooldown = 0;
+    self.onShiftLockChanged = Signal.new();
 
     self:_init();
     
@@ -98,6 +100,7 @@ function MovementController.setShiftLockEnabled(self:MovementController_Instance
     end;
     
     character:SetAttribute(shiftLockAttributeTag, enabled);
+    self.onShiftLockChanged:Fire(enabled);
     self.shiftLockCooldown = tick()+.5;
 end;
 
@@ -170,6 +173,7 @@ type MovementController_fields = {
     shiftLockEnabled:boolean;
     animations:{[string]:(any)->()};
     shiftLockCooldown:number;
+    onShiftLockChanged:any;
 };
 
 export type MovementController_Instance = MovementController_fields &

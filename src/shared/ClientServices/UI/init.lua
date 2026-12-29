@@ -1,12 +1,15 @@
 local Fusion = require("@Packages/Fusion")
 local UIContract = require("@UI/Libraries/UIContract")
 local CombatUI = require("@UI/Screens/CombatScreen")
+local MovementScreen = require("@UI/Screens/MovementScreen")
 
 const SCREENS = {
     combatScreen = 0;
+    movementScreen = 1;
 };
 const SCREEN_ROUTER = {
     [SCREENS.combatScreen] = CombatUI;
+    [SCREENS.movementScreen] = MovementScreen;
 };
 
 local UIManager = {

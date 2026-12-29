@@ -18,13 +18,6 @@ local ProfileService = {
                 return data.kills or 0;
             end;
         };
-        deaths = {
-            name = "Deaths";
-            instanceType = "IntValue";
-            getValue = function(data)
-                return data.deaths or 0;
-            end;
-        };
     }::{[string]:{name:string, instanceType:string, getValue:({any})->(any)}};
 };
 

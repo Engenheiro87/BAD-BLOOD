@@ -16,7 +16,10 @@ function CombatScreen.createRoot(contract:UIContract.fusionContract)
     
 end;
 
-function CombatScreen.mount(combatController)
+function CombatScreen.mount(
+        dependencies,
+        combatController
+    )
 
     local newContract = UIContract.createContract();
 
@@ -24,7 +27,10 @@ function CombatScreen.mount(combatController)
 
     local mobileControls = MobileControls(
         newContract,
-        combatController
+        {
+            managerDependencies = dependencies;
+            combatController = combatController;
+        }
     );
     mobileControls.Parent = root;
 

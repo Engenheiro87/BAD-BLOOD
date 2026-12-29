@@ -34,9 +34,10 @@ const BUTTONS_DATA = {
 
 return function(
         contract:UIContract.fusionContract,
-        combatController
+        dependencies
     )
 
+    local combatController = dependencies.combatController;
     local scope = contract.scope;
 
     local handler = scope:New("Frame"){
@@ -45,6 +46,11 @@ return function(
 		Name = "MobileCombat";
 		Size = UDim2.fromScale(.35,.35);
 		BackgroundTransparency = 1;
+        Visible = contract.scope:Computed(function(use): unknown
+            local preferredInput = 
+                use(dependencies.managerDependencies.flags.preferredInput);
+            return preferredInput == Enum.PreferredInput.Touch;
+        end);
         [contract.children] = {
             UIConstraints.aspectRatio(scope);
         }

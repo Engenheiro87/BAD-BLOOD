@@ -6,6 +6,7 @@ function createContract()
         Value = Fusion.Value;
         Spring = Fusion.Spring;
         doCleanup = Fusion.doCleanup;
+        Computed = Fusion.Computed;
     });
     return {
         scope = scope;

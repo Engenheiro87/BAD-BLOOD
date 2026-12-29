@@ -94,7 +94,7 @@ function NormalSession.disassociatePlayerFighter(
     
 end;
 
-function NormalSession.createFighterForPlayer(self:NormalSession_Instance, playerObject)
+function NormalSession.createFighterForPlayer(self:NormalSession_Instance, playerObject, retries)
     
     -- double checks there's no current fighter
     -- for this player.
@@ -102,11 +102,20 @@ function NormalSession.createFighterForPlayer(self:NormalSession_Instance, playe
 
     local fighterContainer = self.fighters;
     local newFighter = FighterFactory.createFighter(
-        playerObject.character, 
+        playerObject:getCharacter(), 
         {
             player = playerObject
         }
     );
+    if not newFighter then
+        if retries and retries>5 then
+            playerObject.player:Kick(`Unable to instantiate Fighter object ({retries} tries)`);
+            return;
+        end;
+        task.wait(1);
+        print("[NORMAL SESSION]: retrying...");
+        return self:createFighterForPlayer(playerObject, retries and retries+1 or 1);
+    end;
 
     -- association first (container uses it for parenting)
     NormalSession.associatePlayerFighter(
@@ -114,6 +123,7 @@ function NormalSession.createFighterForPlayer(self:NormalSession_Instance, playe
         newFighter
     );
     fighterContainer:insert(newFighter, playerObject.user_id);
+    return;
 
 end;
 

@@ -77,6 +77,7 @@ function CombatService.onFighterHit(hitboxCallbackParams:HitBox.hitboxParams)
     end;
 
     local attacker = activateCallParams.attacker;
+    local attackerRoot = attacker:get_root();
 
     local damageTaken = otherFighter:take_damage(
         activateCallParams.damage*(part and part.Name == "Head" and headshotDamage or 1)
@@ -90,6 +91,10 @@ function CombatService.onFighterHit(hitboxCallbackParams:HitBox.hitboxParams)
             impactForce = impactForce;
         }
     );
+    local direction = attackerRoot.CFrame.LookVector;
+    task.delay(freezeEnd - workspace:GetServerTimeNow(), function()
+	   otherRoot:ApplyImpulse(direction*300*impactForce);
+    end);
 
     LoggingService.logFighterHit(
         attacker,
@@ -184,6 +189,8 @@ function CombatService.onFighterDied(deadFigther)
     end;
 
 end;
+
+-- TODO: give death to player.
 
 function CombatService.giveKillsToPlayer(playerObject, killCount)
 

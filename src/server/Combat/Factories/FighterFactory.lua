@@ -2,6 +2,7 @@ local Fighter = require("@CombatApp/Classes/Fighter")
 local Physics = require("@CoreApp/Services/Physics");
 local HitBox = require("@CombatApp/Classes/HitBox")
 local CombatService = require("@CombatApp/Services/CombatService")
+local RagdollService = require("@GameElementsApp/Services/RagdollService")
 local PlayerObject = require("@PlayersApp/Classes/PlayerObject")
 local types = require("@Shared/Enums/types")
 local FighterFactory = {
@@ -23,6 +24,7 @@ function FighterFactory.createFighter(model:Model, params:fighterParams) : Fight
 		return;
 	end;
     FighterFactory.prepareFighterModel(model);
+    local connections = {};
     local newFighter = Fighter.new(
         model, 
         params.power or FighterFactory.DEFAULTS.power, 
@@ -31,12 +33,44 @@ function FighterFactory.createFighter(model:Model, params:fighterParams) : Fight
     newFighter:setCollisionGroup(Physics.GROUP_NAMES.safeZone);
     FighterFactory.createHitBox(newFighter);
     
-    newFighter.onDied:Connect(function()
+    connections["onDied"] = newFighter.onDied:Connect(function()
+        local model = newFighter:get_model();
+        local rig = model and RagdollService.getRig(model);
+        if rig then
+            RagdollService.setRagdollEnabled(rig, true, true);
+        end;
         CombatService.onFighterDied(newFighter);
     end);
+    connections["onDestroying"] = newFighter.onDestroying:Once(function(...: unknown)
+        for _, connection in connections do
+            connection:Disconnect();
+        end;
+        FighterFactory.onFighterDestroyed(newFighter);
+    end);
+
+    FighterFactory.postCreation(newFighter);
 
     return newFighter;
 
+end;
+
+function FighterFactory.onFighterDestroyed(fighter:Fighter.Fighter_Instance)
+
+    local model = fighter:get_model();
+    if not model then
+        warn("[FIGHTER FACTORY]: Failed to retrieve fighter model to destroy ragdoll rig.");
+        return;
+    end;
+    RagdollService.removeRig(model, true);
+
+end;
+
+function FighterFactory.postCreation(fighter:Fighter.Fighter_Instance)
+    local model = fighter:get_model();
+
+    if model then
+        RagdollService.createRagdoll(model);
+    end;
 end;
 
 function FighterFactory.prepareFighterModel(model:Model)

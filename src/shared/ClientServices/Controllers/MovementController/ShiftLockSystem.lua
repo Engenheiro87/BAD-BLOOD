@@ -65,6 +65,7 @@ function ShiftLockSystem._reloadConstraints(self:ShiftLockSystem_Instance) : ()
     if rootOrientation then
         rootOrientation.Mode = Enum.OrientationAlignmentMode.OneAttachment;
         rootOrientation.Attachment0 = attachment0;
+        rootOrientation.RigidityEnabled = false;
         rootOrientation.Responsiveness = 40;
         rootOrientation.AlignType = Enum.AlignType.PrimaryAxisParallel;
         rootOrientation.Enabled = self:getShiftLockEnabled();
@@ -123,7 +124,7 @@ function ShiftLockSystem.applyShiftLock(self:ShiftLockSystem_Instance, enabled) 
 end;
 
 function ShiftLockSystem.setShiftLockEnabled(self:ShiftLockSystem_Instance, enabled:boolean) : ()
-    if self:isShiftLockOnCooldown() then
+    if self:isShiftLockOnCooldown() or (not self:getSystemEnabled()) then
         return;
     end;
 

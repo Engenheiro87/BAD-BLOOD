@@ -10,6 +10,7 @@ function MovementController.new() : MovementController_Instance
     
     self.constraints = {};
     self.usingConstraints = false;
+    self.constraintUseId = 0;
 
     self.dependencies = {
         getConstraint = function(constraintName)
@@ -51,6 +52,14 @@ function MovementController._initSystems(self:MovementController_Instance) : ()
     systems["shiftLockSystem"] = ShiftLockSystem.new(
         self.dependencies
     );
+end;
+
+function MovementController.bumpConstraintUseId(self:MovementController_Instance) : ()
+    local newId = self.constraintUseId + 1;
+
+    self.constraintUseId = newId;
+
+    return newId;
 end;
 
 function MovementController.getConstraint(self:MovementController_Instance, constraintName) : Constraint?
@@ -111,7 +120,9 @@ function MovementController.spawnConstraints(self:MovementController_Instance) :
     rootPosition.Enabled = false;
     rootPosition.Attachment0 = attachment0;
     rootPosition.ForceRelativeTo = Enum.ActuatorRelativeTo.Attachment0;
+    rootPosition.Mode = Enum.PositionAlignmentMode.OneAttachment;
     rootPosition.Parent = rootPart;
+    constraints["rootPosition"] = rootPosition;
 
     self.constraints = constraints;
 end;
@@ -154,6 +165,77 @@ function MovementController.getSignalFromSystem(self:MovementController_Instance
 	return system and system[signalName];
 end;
 
+function MovementController.freezeCharacter(
+    self:MovementController_Instance,
+    endServerTime,
+    overrideCFrame:CFrame?
+) : ()
+
+    local delta = 
+        endServerTime and endServerTime - workspace:GetServerTimeNow();
+
+    if delta and delta<=0 then
+        return;
+    end;
+    
+    local humanoid, rootPart = self:_getCharacterComponents();
+
+    if not rootPart or not humanoid then
+        return;
+    end;
+
+    local rootOrientation:AlignOrientation, rootPosition:AlignPosition = 
+        self:getConstraint("rootOrientation"),
+        self:getConstraint("rootPosition");
+
+    local attachment0 = 
+        self:getConstraint("attachment0");
+    
+    if not attachment0 then
+        warn("[MOVEMENT CONTROLLER]: Missing attachment0 instance");
+        return;
+    end;
+    if not rootOrientation then
+        warn("[MOVEMENT CONTROLLER]: Missing rootOrientation instance");
+        return;
+    end;
+    if not rootPosition then
+        warn("[MOVEMENT CONTROLLER]: Missing rootPosition instance");
+        return;
+    end;
+
+    local myUseId = self:bumpConstraintUseId();
+    self:setUsingConstraints(true);
+    local oldJumpState = humanoid:GetStateEnabled(Enum.HumanoidStateType.Jumping);
+	humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, false);
+    rootOrientation.Mode = Enum.OrientationAlignmentMode.OneAttachment;
+    rootOrientation.Attachment0 = attachment0;
+    rootOrientation.AlignType = Enum.AlignType.PrimaryAxisParallel;
+    rootOrientation.RigidityEnabled = true;
+    rootOrientation.CFrame = overrideCFrame or rootPart.CFrame;
+    rootOrientation.Enabled = true;
+
+    rootPosition.Enabled = true;
+    rootPosition.Attachment0 = attachment0;
+    rootPosition.ForceRelativeTo = Enum.ActuatorRelativeTo.Attachment0;
+    rootPosition.Position = 
+        overrideCFrame and overrideCFrame.Position or 
+        rootPart.Position;
+    rootPosition.RigidityEnabled = true;
+    rootPosition.Parent = rootPart;
+
+    task.delay(delta, function()
+        if self.constraintUseId ~= myUseId then
+            return;
+        end;
+	humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, oldJumpState);
+        rootPosition.Enabled = false;
+        rootOrientation.Enabled = false;
+        self:setUsingConstraints(false);
+    end);
+    
+end;
+
 -- SHIFT LOCK SPECIFIC API
 function MovementController.toggleShiftLock(self:MovementController_Instance) : ()
     self:getSystem("shiftLockSystem"):toggleShiftLock();
@@ -169,6 +251,7 @@ type MovementController_fields = {
     dependencies:{[string]:any};
     connections:{[string]:RBXScriptConnection};
     systems:{[string]:any};
+    constraintUseId:any;
 };
 
 export type MovementController_Instance = MovementController_fields &

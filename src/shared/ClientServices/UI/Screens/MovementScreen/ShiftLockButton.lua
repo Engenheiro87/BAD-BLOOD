@@ -15,7 +15,8 @@ return function(
         movementController:getShiftLockEnabled()
     );
 
-	local connection1 = movementController.onShiftLockChanged:Connect(function(enabled)
+    local onShiftLockChanged = movementController:getSignalFromSystem("shiftLockSystem", "onShiftLockChanged");
+	local connection1 = onShiftLockChanged:Connect(function(enabled)
         shiftValue:set(enabled);
 	end);
 	

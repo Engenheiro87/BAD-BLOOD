@@ -14,7 +14,7 @@ local Constraints = require("@Shared/Libraries/Constraints")
 local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
 local CombatService = {
     DEFAULT_SPEED = StarterPlayer.CharacterWalkSpeed;
-    FREEZE_DURATION = .2;
+    FREEZE_DURATION = 0.25;
 };
 
 function CombatService.getImpactType(impactData:impactData)
@@ -52,7 +52,8 @@ end;
 
 function CombatService.freezeFighter(fighter, frozen:boolean)
     fighter:setImmortal(frozen);
-    fighter:set_anchored(frozen);
+    -- REMOVED DUE TO NETWORK PROBLEMS: 
+    -- fighter:set_anchored(frozen);
 end;
 
 function CombatService.onFighterHit(hitboxCallbackParams:HitBox.hitboxParams)

@@ -108,7 +108,7 @@ function EffectsHandler.freezeFighter(fighter, delta)
         local oldSpeed = currentAnimation.Speed;
         local overTime = currentAnimation.TimePosition > hitKeyframeTime;
         local timePositionDelta = math.abs(currentAnimation.TimePosition - hitKeyframeTime);
-        if (not overTime) or timePositionDelta>.07 then
+        if overTime and timePositionDelta>.07 then
             return;
         end;
 

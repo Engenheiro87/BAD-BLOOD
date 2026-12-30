@@ -180,7 +180,6 @@ function ClientSystem.onObjectStateChanged(self:ClientSystem_Instance, json) : (
         id
     );
     if not controller then
-        warn("[SET CONTROLLER STATE]: Couldn't find controller with _type=", _type, " and id =", id);
         return;
     end;
 
@@ -260,7 +259,19 @@ function ClientSystem.setControllerEnabled(self:ClientSystem_Instance, json)
 end;
 
 function ClientSystem.onStrikeImpact(self:ClientSystem_Instance, json) : ()
-    json.localFighterId = self.localFighter and self.localFighter.id;
+    local localFighterId = self.localFighter and self.localFighter.id;
+    local amInvolved = 
+        localFighterId and
+        (json.attackerId == localFighterId or
+        json.victimId == localFighterId);
+    
+    json.localFighterId = localFighterId;
+
+    if amInvolved and json.freezeEnd then
+        self.gameplayControllers.movementController:freezeCharacter(
+            json.freezeEnd
+        );
+    end;
     EffectsHandler.onStrikeImpact(json);
 end;
 

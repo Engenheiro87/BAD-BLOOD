@@ -14,6 +14,17 @@ function ReplicationService.getChannel(signalName) : Channel.Channel_Instance?
     
 end;
 
+function ReplicationService.fireTo(playerObject, channelName, ...) : ()
+
+    local channel = ReplicationService.getChannel(channelName);
+    if not channel then
+        warn(`[REPLICATION SERVICE]: Could not find network channel named \"{channelName}\"`);
+        return;
+    end;
+    channel:fire_client(playerObject.user_id, ...);
+    
+end;
+
 function ReplicationService.fireWithinRadius(
         channelName:any,
         spatialData:spatialData,

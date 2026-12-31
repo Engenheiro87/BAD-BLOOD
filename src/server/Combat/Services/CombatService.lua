@@ -12,6 +12,7 @@ local States = require("@Shared/Enums/States")
 local types = require("@Shared/Enums/types")
 local Constraints = require("@Shared/Libraries/Constraints")
 local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
+local RagdollService = require("@Shared/Systems/RagdollService")
 local CombatService = {
     DEFAULT_SPEED = StarterPlayer.CharacterWalkSpeed;
     FREEZE_DURATION = 0.25;
@@ -27,6 +28,46 @@ function CombatService.getImpactType(impactData:impactData)
         else
             types.impactTypes.normal;
     
+end;
+
+function CombatService.ragdollFighter(fighter, duration, checker)
+	if not RagdollService.RAGDOLL_RELEASED then
+		return;
+	end;
+    local isLocked = not duration;
+    local endTime = not isLocked and
+        workspace:GetServerTimeNow()+duration;
+
+    local player = fighter.player;
+    local isBot = not player;
+    if isBot then
+        local botModel = fighter:get_model();
+        local ragdoll = botModel and 
+            RagdollService.getRig(fighter:get_model());
+        if ragdoll then
+            RagdollService.setRagdollEnabled(ragdoll, true, isLocked);
+            if duration then
+                task.delay(duration, function()
+                    if checker and not checker() then
+                        return;
+                    end;
+                    RagdollService.setRagdollEnabled(ragdoll, false);
+                end);
+            end;
+        end;
+        return;
+    end;
+    ReplicationService.fireTo(
+        player,
+        SignalNames.RagdollSignal,
+        {
+            context = ContextEnums.SelfRagdoll,
+            json = {
+                serverEndTime = endTime;
+                lockRagdoll = isLocked;
+            }
+        }
+    );
 end;
 
 function CombatService.hitFreeze(

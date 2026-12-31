@@ -1,4 +1,6 @@
+const RAGDOLL_RELEASED = false;
 local RagdollService = {
+	RAGDOLL_RELEASED = RAGDOLL_RELEASED;
 	activeRigs = {}::{[Model]:ragdollStruct};
 };
 
@@ -97,6 +99,9 @@ function RagdollService.createRagdoll(model:Model)
 end;
 
 function RagdollService.setRagdollEnabled(ragdoll:ragdollStruct, enabled:boolean, lock:boolean)
+	if not RAGDOLL_RELEASED then
+		return;
+	end;
 	if ragdoll.locked then
 		return;
 	end;

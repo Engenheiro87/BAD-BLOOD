@@ -6,7 +6,6 @@ local Physics = require("@CoreApp/Services/Physics")
 local GameObject = require("@GameElementsApp/Classes/GameObject")
 local Channel = require("@NetworkApp/Classes/Channel")
 local LivingBeing = require("@GameElementsApp/Classes/LivingBeing");
-local RagdollService = require("@GameElementsApp/Services/RagdollService")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local ResultIds = require("@Shared/Enums/ResultIds")
 local SignalNames = require("@Shared/Enums/SignalNames")
@@ -67,13 +66,8 @@ function Fighter.getActionVersion(self:Fighter_Instance) : (number)
     return self.actionVersion;
 end;
 
-function Fighter.selfRagdollEnabled(self:Fighter_Instance, enabled:boolean) : ()
-    local model = self:get_model();
-    local ragdoll = model and RagdollService.getRig(model);
-    if not ragdoll then
-        return;
-    end;
-    RagdollService.setRagdollEnabled(ragdoll, enabled);
+function Fighter.selfRagdollEnabled(self:Fighter_Instance, enabled:boolean, duration) : ()
+    CombatService.ragdollFighter(self, duration);
 end;
 
 function Fighter.onIdle(self:Fighter_Instance) : ()
@@ -85,20 +79,25 @@ function Fighter.onStunned(self:Fighter_Instance, duration) : ()
     local myStunToken = self.stunToken;
     self:bumpActionVersion();
 
-    -- local humanoid:Humanoid? = self:get_humanoid();
-    -- if humanoid then
-    --     humanoid.PlatformStand = true;
-    -- end;
-    self:selfRagdollEnabled(true);
+    local humanoid:Humanoid? = self:get_humanoid();
+    if humanoid then
+        humanoid.PlatformStand = true;
+    end;
+    self:selfRagdollEnabled(
+        true, 
+        duration,
+        function()
+            return self.stunToken == myStunToken;
+        end
+    );
     task.delay(duration, function()
         if self.stunToken ~= myStunToken then
             return;
         end;
 
-        self:selfRagdollEnabled(false);
-        -- if humanoid then
-        --     humanoid.PlatformStand = false;
-        -- end;
+         if humanoid then
+             humanoid.PlatformStand = false;
+         end;
 
         if self:getState()==FIGHTER_STATES.Stunned then
             self:setState(FIGHTER_STATES.Idle);

@@ -1,3 +1,3 @@
 # Sprint 4
 
-Unfinished sprint.
+This sprint was "merged" with sprint 3. View [Sprint 3 report](sprint3.md).

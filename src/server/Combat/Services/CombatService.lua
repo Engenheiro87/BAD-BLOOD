@@ -1,16 +1,21 @@
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local HitBox = require("@CombatApp/Classes/HitBox")
+local SafeZoneService = require("@CombatApp/Services/SafeZoneService")
+local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
+local CombatStoreAPI = require("@DataStoreApp/Models/CombatStoreAPI")
 local ReplicationService = require("@NetworkApp/Services/ReplicationService")
+local LoggingService = require("@Server/Logs/Services/LoggingService")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local SignalNames = require("@Shared/Enums/SignalNames")
 local States = require("@Shared/Enums/States")
 local types = require("@Shared/Enums/types")
 local Constraints = require("@Shared/Libraries/Constraints")
 local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
+local RagdollService = require("@Shared/Systems/RagdollService")
 local CombatService = {
     DEFAULT_SPEED = StarterPlayer.CharacterWalkSpeed;
-    FREEZE_DURATION = .2;
+    FREEZE_DURATION = 0.25;
 };
 
 function CombatService.getImpactType(impactData:impactData)
@@ -23,6 +28,46 @@ function CombatService.getImpactType(impactData:impactData)
         else
             types.impactTypes.normal;
     
+end;
+
+function CombatService.ragdollFighter(fighter, duration, checker)
+	if not RagdollService.RAGDOLL_RELEASED then
+		return;
+	end;
+    local isLocked = not duration;
+    local endTime = not isLocked and
+        workspace:GetServerTimeNow()+duration;
+
+    local player = fighter.player;
+    local isBot = not player;
+    if isBot then
+        local botModel = fighter:get_model();
+        local ragdoll = botModel and 
+            RagdollService.getRig(fighter:get_model());
+        if ragdoll then
+            RagdollService.setRagdollEnabled(ragdoll, true, isLocked);
+            if duration then
+                task.delay(duration, function()
+                    if checker and not checker() then
+                        return;
+                    end;
+                    RagdollService.setRagdollEnabled(ragdoll, false);
+                end);
+            end;
+        end;
+        return;
+    end;
+    ReplicationService.fireTo(
+        player,
+        SignalNames.RagdollSignal,
+        {
+            context = ContextEnums.SelfRagdoll,
+            json = {
+                serverEndTime = endTime;
+                lockRagdoll = isLocked;
+            }
+        }
+    );
 end;
 
 function CombatService.hitFreeze(
@@ -48,7 +93,8 @@ end;
 
 function CombatService.freezeFighter(fighter, frozen:boolean)
     fighter:setImmortal(frozen);
-    fighter:set_anchored(frozen);
+    -- REMOVED DUE TO NETWORK PROBLEMS: 
+    -- fighter:set_anchored(frozen);
 end;
 
 function CombatService.onFighterHit(hitboxCallbackParams:HitBox.hitboxParams)
@@ -57,10 +103,13 @@ function CombatService.onFighterHit(hitboxCallbackParams:HitBox.hitboxParams)
     local otherFighter = hitboxCallbackParams.object;
     local activateCallParams = hitboxCallbackParams.activateCallParams;
     local collisionCFrame = hitboxCallbackParams.roughCollisionCFrame;
+    local otherRoot:BasePart? = otherFighter and otherFighter:get_root();
 
     if not otherFighter or 
         otherFighter:getImmortal() or 
-        otherFighter:getState() == States.fighterStates.Stunned then
+        otherFighter:getState() == States.fighterStates.Stunned or
+        not otherRoot or
+        SafeZoneService.getSafeZoneInPosition(otherRoot.Position) then
         return;
     end;
     if not activateCallParams then
@@ -69,6 +118,7 @@ function CombatService.onFighterHit(hitboxCallbackParams:HitBox.hitboxParams)
     end;
 
     local attacker = activateCallParams.attacker;
+    local attackerRoot = attacker:get_root();
 
     local damageTaken = otherFighter:take_damage(
         activateCallParams.damage*(part and part.Name == "Head" and headshotDamage or 1)
@@ -81,6 +131,16 @@ function CombatService.onFighterHit(hitboxCallbackParams:HitBox.hitboxParams)
         {
             impactForce = impactForce;
         }
+    );
+    local direction = attackerRoot.CFrame.LookVector;
+    task.delay(freezeEnd - workspace:GetServerTimeNow(), function()
+	   otherRoot:ApplyImpulse(direction*300*impactForce);
+    end);
+
+    LoggingService.logFighterHit(
+        attacker,
+        otherFighter,
+        damageTaken
     );
     
     ReplicationService.fireWithinRadius(
@@ -138,6 +198,48 @@ function CombatService.applyBalanceSpeed(
     );
     
 end;
+
+function CombatService.getFighterById(fighterId)
+
+    return ObjectRegistry.get(
+        types.Fighter,
+        fighterId
+    );
+    
+end;
+
+function CombatService.onFighterDied(deadFigther)
+
+    local hitLog = deadFigther.lastHitLogId;
+    if not hitLog then
+        return;
+    end;
+
+    local log = LoggingService.getLog(hitLog);
+    local logData = log and log:getData();
+    
+    if not logData then
+        return;
+    end;
+
+    local killerFighter = CombatService.getFighterById(
+        logData.attackerId
+    );
+    if killerFighter and killerFighter.player then
+        CombatService.giveKillsToPlayer(killerFighter.player, 1);
+    end;
+
+end;
+
+-- TODO: give death to player.
+
+function CombatService.giveKillsToPlayer(playerObject, killCount)
+
+    CombatStoreAPI.incrementKills(playerObject, killCount);
+    
+end;
+
+
 
 export type impactData = {
     hitTime:number;

@@ -3,6 +3,8 @@ local FighterFactory = require("@CombatApp/Factories/FighterFactory")
 local Container = require("@CoreApp/Classes/Container")
 local Session = require("@CoreApp/Classes/Session")
 local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
+local Physics = require("@CoreApp/Services/Physics")
+local World = require("@GameElementsApp/Classes/World")
 local Channel = require("@NetworkApp/Classes/Channel")
 local CommandRouter = require("@NetworkApp/Classes/CommandRouter")
 local CombatCR = require("@NetworkApp/Models/CombatCR")
@@ -12,6 +14,7 @@ local States = require("@Shared/Enums/States")
 local types = require("@Shared/Enums/types")
 local InheritanceHandler = require("@Shared/Systems/InheritanceHandler")
 local PythonImported = require("@Shared/Systems/PythonImported")
+local WorldConfigs = require("@SharedConfigs/WorldConfigs")
 local NormalSession = {};
 NormalSession.__index = NormalSession;
 InheritanceHandler.inheritMethods(NormalSession, NormalSession, {Session});
@@ -25,7 +28,11 @@ function NormalSession.new() : NormalSession_Instance
         }
     );
     
-    self.map = nil; -- TODO: set a map
+    self.map = World.new(
+        workspace:WaitForChild("GameFolder"),
+        WorldConfigs.Default
+    );
+
     self.commandRouters = {
         combatCR = CombatCR.new();
     };
@@ -40,11 +47,12 @@ function NormalSession.new() : NormalSession_Instance
         return fighter.player and workspace or fightersDirectory;
     end);
     self:_init();
-    
+
     return self;
 end;
 
 function NormalSession._init(self:NormalSession_Instance)
+    self:initializeDependencies();
     local playerLoadingSignal:Channel.Channel_Instance = ObjectRegistry.get(
         types.Channel,
         SignalNames.PlayerFinishedLoading
@@ -60,6 +68,10 @@ function NormalSession._init(self:NormalSession_Instance)
             self:onPlayerJoin(playerObject);
         end
     );
+end;
+
+function NormalSession.initializeDependencies(self:NormalSession_Instance) : ()
+    Physics.initialize();
 end;
 
 function NormalSession.associatePlayerFighter(
@@ -82,7 +94,7 @@ function NormalSession.disassociatePlayerFighter(
     
 end;
 
-function NormalSession.createFighterForPlayer(self:NormalSession_Instance, playerObject)
+function NormalSession.createFighterForPlayer(self:NormalSession_Instance, playerObject, retries)
     
     -- double checks there's no current fighter
     -- for this player.
@@ -90,11 +102,20 @@ function NormalSession.createFighterForPlayer(self:NormalSession_Instance, playe
 
     local fighterContainer = self.fighters;
     local newFighter = FighterFactory.createFighter(
-        playerObject.character, 
+        playerObject:getCharacter(), 
         {
             player = playerObject
         }
     );
+    if not newFighter then
+        if retries and retries>5 then
+            playerObject.player:Kick(`Unable to instantiate Fighter object ({retries} tries)`);
+            return;
+        end;
+        task.wait(1);
+        print("[NORMAL SESSION]: retrying...");
+        return self:createFighterForPlayer(playerObject, retries and retries+1 or 1);
+    end;
 
     -- association first (container uses it for parenting)
     NormalSession.associatePlayerFighter(
@@ -102,6 +123,7 @@ function NormalSession.createFighterForPlayer(self:NormalSession_Instance, playe
         newFighter
     );
     fighterContainer:insert(newFighter, playerObject.user_id);
+    return;
 
 end;
 
@@ -151,6 +173,7 @@ function NormalSession.serialize(self:NormalSession_Instance)
     local fighters = self.fighters;
     return {
         _type = types.Session;
+	    world = self.map:serialize();
         fighters = PythonImported.dict_comprehension(
             fighters:getAll(), 
             function(userId, fighter:Fighter.Fighter_Instance)
@@ -174,7 +197,7 @@ function NormalSession.clearPlayerFighter(self:NormalSession_Instance, playerObj
 end;
 
 type NormalSession_fields = {
-    map:any;
+    map:World.World_Instance;
     fighters:Container.Container_Instance;
     commandRouters:{[string]:CommandRouter.CommandRouter_Instance};
 };

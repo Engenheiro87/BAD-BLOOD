@@ -1,4 +1,3 @@
-local AnimationHandler = require("@ClientServices/Modules/Handlers/AnimationHandler")
 local States = require("@Shared/Enums/States")
 local FighterController = {};
 FighterController.__index = FighterController;
@@ -69,11 +68,7 @@ function FighterController.setHealth(self:FighterController_Instance, newHealth)
 end;
 
 function FighterController.destroy(self:FighterController_Instance)
-    AnimationHandler.clearAnimatorRegister(
-        AnimationHandler.getAnimatorFromModel(
-            self.model
-        )
-    );
+
 end;
 
 type FighterController_fields = {

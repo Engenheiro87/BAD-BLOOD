@@ -22,4 +22,5 @@ return {
     Unknown = 5;
     HitBox = 6;
     Session = 7;
+    Log = 8;
 }

@@ -9,4 +9,6 @@ return {
     FighterSignal = "fighterSignal";
 
     EventSignal = "eventSignal";
+
+    RagdollSignal = "ragdollSignal";
 }

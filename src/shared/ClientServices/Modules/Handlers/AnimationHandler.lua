@@ -70,9 +70,15 @@ function AnimationHandler.getAnimatorRegister(animator)
         AnimationHandler.createAnimatorRegister(animator);
 end;
 
-function AnimationHandler.createAnimatorRegister(animator)
+function AnimationHandler.createAnimatorRegister(animator:Animator)
     local new = {};
     AnimationHandler.ANIMATION_TRACKS[animator] = new;
+    animator.AncestryChanged:Connect(function()
+	    if animator:FindFirstAncestorOfClass("DataModel") then
+		    return;
+	    end;
+        AnimationHandler.clearAnimatorRegister(animator);
+    end);
     return new;
 end;
 

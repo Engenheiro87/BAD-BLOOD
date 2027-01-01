@@ -5,6 +5,8 @@ return {
             Server = "@game/ServerScriptService/Server",
             Client = "@game/StarterPlayer/StarterPlayerScripts/Client",
 
+            SharedConfigs = "@game/ReplicatedStorage/Shared/Configs",
+
             Packages = "@game/ReplicatedStorage/Packages",
             ServerPackages = "@game/ServerScriptService/ServerPackages",
 

@@ -1,8 +1,11 @@
 local HitBox = require("@CombatApp/Classes/HitBox")
 local CombatService = require("@CombatApp/Services/CombatService")
+local SafeZoneService = require("@CombatApp/Services/SafeZoneService")
 local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
+local Physics = require("@CoreApp/Services/Physics")
 local GameObject = require("@GameElementsApp/Classes/GameObject")
 local Channel = require("@NetworkApp/Classes/Channel")
+local LivingBeing = require("@GameElementsApp/Classes/LivingBeing");
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local ResultIds = require("@Shared/Enums/ResultIds")
 local SignalNames = require("@Shared/Enums/SignalNames")
@@ -43,6 +46,8 @@ function Fighter.new(model, power, resistance) : Fighter_Instance
     self.actionVersion = 0;
     self.stunToken = 0;
 
+    self.lastHitLogId = nil;
+
     self:init();
     
     return self;
@@ -61,6 +66,10 @@ function Fighter.getActionVersion(self:Fighter_Instance) : (number)
     return self.actionVersion;
 end;
 
+function Fighter.selfRagdollEnabled(self:Fighter_Instance, enabled:boolean, duration) : ()
+    CombatService.ragdollFighter(self, duration);
+end;
+
 function Fighter.onIdle(self:Fighter_Instance) : ()
     self:setWalkSpeed(CombatService.DEFAULT_SPEED);
 end;
@@ -74,14 +83,21 @@ function Fighter.onStunned(self:Fighter_Instance, duration) : ()
     if humanoid then
         humanoid.PlatformStand = true;
     end;
+    self:selfRagdollEnabled(
+        true, 
+        duration,
+        function()
+            return self.stunToken == myStunToken;
+        end
+    );
     task.delay(duration, function()
         if self.stunToken ~= myStunToken then
             return;
         end;
 
-        if humanoid then
-            humanoid.PlatformStand = false;
-        end;
+         if humanoid then
+             humanoid.PlatformStand = false;
+         end;
 
         if self:getState()==FIGHTER_STATES.Stunned then
             self:setState(FIGHTER_STATES.Idle);
@@ -303,6 +319,19 @@ function Fighter.calculateFinalDamage(self:Fighter_Instance, intentDamage) : (nu
     return finalDamage;
 end;
 
+function Fighter.destroy(self:Fighter_Instance) : ()
+    if self.lastHitLogId then
+        local log = ObjectRegistry.get(
+            types.Log,
+            self.lastHitLogId
+        );
+        if log then
+            log:destroy();
+        end;
+    end;
+    GameObject.destroy(self);
+end;
+
 function Fighter.take_damage(self:Fighter_Instance, damage)
     
     local currentState = self:getState();
@@ -321,6 +350,18 @@ function Fighter.take_damage(self:Fighter_Instance, damage)
 
 end;
 
+function Fighter.setHealth(self:Fighter_Instance, newHealth)
+    LivingBeing.setHealth(self, newHealth);
+
+    local safeHealth = self.health >= SafeZoneService.MINIMUM_HEALTH_PERCENTAGE*self.max_health
+    local collisionGroup = 
+        safeHealth and Physics.GROUP_NAMES.safeZone or
+        Physics.GROUP_NAMES.unsafe
+    self:setCollisionGroup(
+	    collisionGroup
+    );
+end;
+
 type Fighter_fields = {
     enabled:boolean;
     power:number;
@@ -332,6 +373,7 @@ type Fighter_fields = {
     moveCooldowns:{[any]:number};
     actionVersion:number;
     stunToken:number;
+    lastHitLogId:string;
 };
 
 export type Fighter_Instance = Fighter_fields &

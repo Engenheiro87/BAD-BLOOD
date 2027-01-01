@@ -15,7 +15,7 @@ local GameObject = {};
 GameObject.__index = GameObject;
 InheritanceHandler.inheritMethods(GameObject, GameObject, {Model3D, LivingBeing, StateClass});
 
-DAMAGE_HUMANOID = false;
+DAMAGE_HUMANOID = true;
 
 function GameObject.new(props:GameObject_props) : GameObject_Instance
 
@@ -76,20 +76,21 @@ function GameObject._connect_broadcast_events(self:GameObject_Instance)
         self:broadcast_death();
     end);
     
-    table.insert(connections, self.onDamaged:Connect(function()
+    table.insert(connections, self.onHealthChange:Connect(function(healthDelta)
         self:broadcast_damage(self.health);
     end));
     
 end;
 
 function GameObject.take_damage(self:GameObject_Instance, damage:number)
+    local damageTaken = LivingBeing.take_damage(self, damage);
     if DAMAGE_HUMANOID then
         local humanoid = self:get_humanoid();
         if humanoid then
             humanoid.Health = self.health;
         end;
     end;
-    return LivingBeing.take_damage(self, damage);
+    return damageTaken;
 end;
 
 function GameObject.setWalkSpeed(self:GameObject_Instance, walkspeed) : ()

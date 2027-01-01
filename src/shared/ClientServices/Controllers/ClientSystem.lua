@@ -5,11 +5,14 @@ local ControllerRegistry = require("@ClientUtils/ControllerRegistry");
 local SessionController = require("@Controllers/SessionController")
 local Knit = require("@Packages/Knit")
 local ControllerFactory = require("@ClientUtils/ControllerFactory");
+local CombatController = require("@Controllers/CombatController")
 local FighterController = require("@Controllers/FighterController")
 local InputController = require("@Controllers/InputController")
+local MovementController = require("@Controllers/MovementController")
 local ContextEnums = require("@Shared/Enums/ContextEnums")
 local SignalNames = require("@Shared/Enums/SignalNames")
 local types = require("@Shared/Enums/types")
+local UIManager = require("@UI")
 local ClientSystem = {};
 ClientSystem.__index = ClientSystem;
 
@@ -29,7 +32,19 @@ function ClientSystem.new() : ClientSystem_Instance
             return self.localFighter;
         end;
     };
-    self.inputController = InputController.new(self.descendantsDependencies);
+    self.gameplayControllers = {
+        combatController = 
+            CombatController.new(self.descendantsDependencies);
+        movementController =
+            MovementController.new(self.descendantsDependencies);
+    };
+    self.inputController = InputController.new(
+        self.descendantsDependencies,
+        self.gameplayControllers
+    );
+    self.uiManager = UIManager.new({
+        inputController = self.inputController
+    });
     self.signalRoutes = {
         [SignalNames.SessionSnapshot] = self.onSessionSnapshot;
         [SignalNames.InstanceSignal] = self.onInstanceSignal;
@@ -37,6 +52,7 @@ function ClientSystem.new() : ClientSystem_Instance
         [SignalNames.PlayerSignal] = self.onPlayerSignal;
         [SignalNames.FighterSignal] = self.onFighterSignal;
         [SignalNames.EventSignal] = self.onEventSignal;
+        [SignalNames.RagdollSignal] = self.onRagdollSignal;
     };
     self.contextRoutes = {
         [ContextEnums.InstanceCreated] = self.onInstanceCreated;
@@ -47,6 +63,7 @@ function ClientSystem.new() : ClientSystem_Instance
         [ContextEnums.setLocalFighter] = self.setLocalFighter;
         [ContextEnums.SetEnabled] = self.setControllerEnabled;
         [ContextEnums.StrikeImpact] = self.onStrikeImpact;
+        [ContextEnums.SelfRagdoll] = self.onSelfRagdoll;
     }
     
     return self;
@@ -61,9 +78,20 @@ function ClientSystem.run(self:ClientSystem_Instance)
         SignalNames.PlayerFinishedLoading
     );
     self:loadSignalRoutes();
+    self:loadStarterGui();
 
     -- telling the server we're ready.
     finishedLoadingSignal:Fire();
+end;
+
+function ClientSystem.loadStarterGui(self:ClientSystem_Instance) : ()
+
+    self.uiManager:mountScreen(
+        UIManager.SCREENS.movementScreen, 
+        nil, 
+        self.gameplayControllers.movementController
+    );
+    
 end;
 
 function ClientSystem.waitForDependencies(self:ClientSystem_Instance)
@@ -109,6 +137,7 @@ ClientSystem.onLivingSignal = ClientSystem.routeToContext;
 ClientSystem.onPlayerSignal = ClientSystem.routeToContext;
 ClientSystem.onFighterSignal = ClientSystem.routeToContext;
 ClientSystem.onEventSignal = ClientSystem.routeToContext;
+ClientSystem.onRagdollSignal = ClientSystem.routeToContext;
 
 --
 
@@ -154,7 +183,6 @@ function ClientSystem.onObjectStateChanged(self:ClientSystem_Instance, json) : (
         id
     );
     if not controller then
-        warn("[SET CONTROLLER STATE]: Couldn't find controller with _type=", _type, " and id =", id);
         return;
     end;
 
@@ -234,8 +262,38 @@ function ClientSystem.setControllerEnabled(self:ClientSystem_Instance, json)
 end;
 
 function ClientSystem.onStrikeImpact(self:ClientSystem_Instance, json) : ()
-    json.localFighterId = self.localFighter and self.localFighter.id;
+    local localFighterId = self.localFighter and self.localFighter.id;
+    local amInvolved = 
+        localFighterId and
+        (json.attackerId == localFighterId or
+        json.victimId == localFighterId);
+    
+    json.localFighterId = localFighterId;
+
+    if amInvolved and json.freezeEnd then
+        self.gameplayControllers.movementController:freezeCharacter(
+            json.freezeEnd
+        );
+    end;
     EffectsHandler.onStrikeImpact(json);
+end;
+
+function ClientSystem.onSelfRagdoll(self:ClientSystem_Instance, json) : ()
+    local serverEndTime = json.serverEndTime;
+    local delta = serverEndTime and serverEndTime - workspace:GetServerTimeNow();
+    local lockRagdoll = json.lockRagdoll;
+    local movementController = self.gameplayControllers.movementController;
+    if delta and delta<=0 then
+        return;
+    end;
+    if not movementController then
+        return;
+    end;
+    movementController:setRagdollEnabled(
+        true,
+        lockRagdoll,
+        delta
+    );
 end;
 
 -- END OF CONTEXT ANSWERS
@@ -249,12 +307,18 @@ function ClientSystem.setLocalFighterController(self:ClientSystem_Instance, figh
     
     -- cleans previous fighter
     if previousFighter then
+        self.uiManager:unmountScreen(previousFighter.id);
         previousFighter:setAsLocal(false);
     end
 
     -- starts new one
     if fighterController then
         fighterController:setAsLocal(true);
+        self.uiManager:mountScreen(
+            UIManager.SCREENS.combatScreen,
+            fighterController.id,
+            self.gameplayControllers.combatController
+        );
     end;
 
     inputController:setContext(
@@ -275,6 +339,7 @@ type ClientSystem_fields = {
     localFighter:FighterController.FighterController_Instance?;
     inputController:InputController.InputController_Instance;
     descendantsDependencies:{[string]:any};
+    uiManager:UIManager.UIManager_Instance;
 };
 
 export type ClientSystem_Instance = ClientSystem_fields &

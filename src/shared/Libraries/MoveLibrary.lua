@@ -73,7 +73,7 @@ return {
         };
 
         [MOVES.LowKick] = {
-            windUpTime = .13;
+            windUpTime = .08;
             damageWindowDuration = .25;
             recoilTime = .4;
             range = Constraints.ATTACK_RANGES.mediumRange;

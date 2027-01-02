@@ -35,10 +35,7 @@ function FighterFactory.createFighter(model:Model, params:fighterParams) : Fight
     
     connections["onDied"] = newFighter.onDied:Connect(function()
         local model = newFighter:get_model();
-        local rig = model and RagdollService.getRig(model);
-        if rig then
-            RagdollService.setRagdollEnabled(rig, true, true);
-        end;
+        RagdollService.setRagdoll(model, true, true, true);
         CombatService.onFighterDied(newFighter);
     end);
     connections["onDestroying"] = newFighter.onDestroying:Once(function(...: unknown)
@@ -61,16 +58,11 @@ function FighterFactory.onFighterDestroyed(fighter:Fighter.Fighter_Instance)
         warn("[FIGHTER FACTORY]: Failed to retrieve fighter model to destroy ragdoll rig.");
         return;
     end;
-    RagdollService.removeRig(model, true);
 
 end;
 
 function FighterFactory.postCreation(fighter:Fighter.Fighter_Instance)
-    local model = fighter:get_model();
 
-    if model then
-        RagdollService.createRagdoll(model);
-    end;
 end;
 
 function FighterFactory.prepareFighterModel(model:Model)

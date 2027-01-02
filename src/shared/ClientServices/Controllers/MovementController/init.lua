@@ -56,9 +56,9 @@ function MovementController._initSystems(self:MovementController_Instance) : ()
     systems["shiftLockSystem"] = ShiftLockSystem.new(
         self.dependencies
     );
-    systems["ragdollClientManager"] = RagdollClientManager.new(
-        self.dependencies
-    );
+    -- systems["ragdollClientManager"] = RagdollClientManager.new(
+    --     self.dependencies
+    -- );
 end;
 
 function MovementController.bumpConstraintUseId(self:MovementController_Instance) : ()

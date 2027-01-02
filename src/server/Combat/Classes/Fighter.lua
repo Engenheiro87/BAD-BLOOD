@@ -13,6 +13,7 @@ local States = require("@Shared/Enums/States")
 local types = require("@Shared/Enums/types")
 local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
 local InheritanceHandler = require("@Shared/Systems/InheritanceHandler")
+local RagdollService = require("@Shared/Systems/RagdollService")
 local CombatCalculator = require("@SharedCalcs/CombatCalculator")
 local Fighter = {};
 Fighter.__index = Fighter;
@@ -68,10 +69,6 @@ function Fighter.getActionVersion(self:Fighter_Instance) : (number)
     return self.actionVersion;
 end;
 
-function Fighter.selfRagdollEnabled(self:Fighter_Instance, enabled:boolean, duration) : ()
-    CombatService.ragdollFighter(self, duration);
-end;
-
 function Fighter.onIdle(self:Fighter_Instance) : ()
     self:setWalkSpeed(CombatService.DEFAULT_SPEED);
 end;
@@ -79,27 +76,17 @@ end;
 function Fighter.onStunned(self:Fighter_Instance, duration) : ()
     self.stunToken+=1;
     local myStunToken = self.stunToken;
+    local model = self:get_model();
     self:bumpActionVersion();
 
-    local humanoid:Humanoid? = self:get_humanoid();
-    if humanoid then
-        humanoid.PlatformStand = true;
-    end;
-    self:selfRagdollEnabled(
-        true, 
-        duration,
-        function()
-            return self.stunToken == myStunToken;
-        end
-    );
+    RagdollService.setRagdoll(model, true);
+
     task.delay(duration, function()
         if self.stunToken ~= myStunToken then
             return;
         end;
 
-         if humanoid then
-            humanoid.PlatformStand = false;
-         end;
+        RagdollService.setRagdoll(model, false);
 
         if self:getState()==FIGHTER_STATES.Stunned then
             self:setState(FIGHTER_STATES.Idle);

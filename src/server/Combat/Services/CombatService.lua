@@ -82,6 +82,7 @@ function CombatService.onFighterHit(hitboxCallbackParams:HitBox.hitboxParams)
     -- pre initialized
     local damageTaken;
     local impactForce;
+    local pushForceMul;
     local freezeEnd;
 
     -- validation
@@ -102,6 +103,7 @@ function CombatService.onFighterHit(hitboxCallbackParams:HitBox.hitboxParams)
         activateCallParams.damage*(part and part.Name == "Head" and headshotDamage or 1)
     );
     impactForce = damageTaken/attacker:getPower();
+    pushForceMul = moveData.pushForceMultiplier or 1;
     freezeEnd = CombatService.hitFreeze(
         attacker,
         otherFighter,
@@ -113,7 +115,7 @@ function CombatService.onFighterHit(hitboxCallbackParams:HitBox.hitboxParams)
         Physics.apply_part_impulse(
             otherRoot,
             direction+(moveData and moveData.additionalPush or Vector3.new(0,1,0)),
-            impactForce*50
+            impactForce*50*pushForceMul
         );
     end);
 

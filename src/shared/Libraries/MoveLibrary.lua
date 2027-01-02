@@ -28,6 +28,7 @@ export type moveData = {
     damageMultiplier:number?;
     walkSpeedDecrease:number?;
     additionalPush:Vector3?;
+    pushForceMultiplier:number?;
     -- for blocking moves
     blockWindowDuration:number;
     resistance:number;
@@ -60,7 +61,7 @@ return table.freeze({
             -- while damage is statis
             -- (supposed to be removed on full combat release)
             damageMultiplier = .5;
-
+            pushForceMultiplier = .5;
         };
         
         [MOVES.HighKick] = {
@@ -72,6 +73,7 @@ return table.freeze({
             hitboxOrientation = HITBOX_ORIENTATIONS.front;
             cooldownTime = DEFAULT_TIMES.longerCooldown;
             walkSpeedDecrease = .7;
+            pushForceMultiplier = 1.5;
         };
 
         [MOVES.LowKick] = {
@@ -84,7 +86,7 @@ return table.freeze({
             cooldownTime = DEFAULT_TIMES.cooldownTime;
             walkSpeedDecrease = .6;
             damageMultiplier = .8;
-            additionalPush = Vector3.new(0, .5, 0);
+            additionalPush = Vector3.new(0, 2, 0);
         };
 
         [MOVES.Block] = {

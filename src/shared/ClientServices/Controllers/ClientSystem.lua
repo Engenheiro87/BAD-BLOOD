@@ -52,7 +52,6 @@ function ClientSystem.new() : ClientSystem_Instance
         [SignalNames.PlayerSignal] = self.onPlayerSignal;
         [SignalNames.FighterSignal] = self.onFighterSignal;
         [SignalNames.EventSignal] = self.onEventSignal;
-        [SignalNames.RagdollSignal] = self.onRagdollSignal;
     };
     self.contextRoutes = {
         [ContextEnums.InstanceCreated] = self.onInstanceCreated;
@@ -63,7 +62,6 @@ function ClientSystem.new() : ClientSystem_Instance
         [ContextEnums.setLocalFighter] = self.setLocalFighter;
         [ContextEnums.SetEnabled] = self.setControllerEnabled;
         [ContextEnums.StrikeImpact] = self.onStrikeImpact;
-        [ContextEnums.SelfRagdoll] = self.onSelfRagdoll;
     }
     
     return self;
@@ -102,6 +100,8 @@ function ClientSystem.waitForDependencies(self:ClientSystem_Instance)
         character = localPlayer.Character or localPlayer.CharacterAdded:Wait();
         character:WaitForChild("HumanoidRootPart");
     end;
+
+    require("@Shared/Systems/RagdollService");
 end;
 
 function ClientSystem.loadSignalRoutes(self:ClientSystem_Instance)
@@ -137,7 +137,6 @@ ClientSystem.onLivingSignal = ClientSystem.routeToContext;
 ClientSystem.onPlayerSignal = ClientSystem.routeToContext;
 ClientSystem.onFighterSignal = ClientSystem.routeToContext;
 ClientSystem.onEventSignal = ClientSystem.routeToContext;
-ClientSystem.onRagdollSignal = ClientSystem.routeToContext;
 
 --
 
@@ -276,24 +275,6 @@ function ClientSystem.onStrikeImpact(self:ClientSystem_Instance, json) : ()
         );
     end;
     EffectsHandler.onStrikeImpact(json);
-end;
-
-function ClientSystem.onSelfRagdoll(self:ClientSystem_Instance, json) : ()
-    local serverEndTime = json.serverEndTime;
-    local delta = serverEndTime and serverEndTime - workspace:GetServerTimeNow();
-    local lockRagdoll = json.lockRagdoll;
-    local movementController = self.gameplayControllers.movementController;
-    if delta and delta<=0 then
-        return;
-    end;
-    if not movementController then
-        return;
-    end;
-    movementController:setRagdollEnabled(
-        true,
-        lockRagdoll,
-        delta
-    );
 end;
 
 -- END OF CONTEXT ANSWERS

@@ -1,6 +1,5 @@
 local Players = game:GetService("Players")
 
-local RagdollClientManager = require("@Controllers/MovementController/RagdollClientManager")
 local ShiftLockSystem = require("@Controllers/MovementController/ShiftLockSystem")
 
 local MovementController = {};
@@ -56,9 +55,6 @@ function MovementController._initSystems(self:MovementController_Instance) : ()
     systems["shiftLockSystem"] = ShiftLockSystem.new(
         self.dependencies
     );
-    -- systems["ragdollClientManager"] = RagdollClientManager.new(
-    --     self.dependencies
-    -- );
 end;
 
 function MovementController.bumpConstraintUseId(self:MovementController_Instance) : ()
@@ -249,11 +245,6 @@ function MovementController.toggleShiftLock(self:MovementController_Instance) : 
 end;
 function MovementController:getShiftLockEnabled()
 	return self:getSystem("shiftLockSystem"):getFunctionEnabled();
-end;
-function MovementController.setRagdollEnabled(self:MovementController_Instance, enabled:boolean, locked, duration) : ()
-    local ragdollSystem = self:getSystem("ragdollClientManager");
-    return ragdollSystem and
-        ragdollSystem:ragdoll(enabled, locked, duration);
 end;
 --
 

@@ -25,6 +25,4 @@ return {
     -- General
     SetEnabled = 9;
 
-    -- Ragdoll
-    SelfRagdoll = 12;
 }

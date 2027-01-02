@@ -3,6 +3,7 @@ return {
         aliases = {
             Shared = "@game/ReplicatedStorage/Shared",
             SharedConfigs = "@game/ReplicatedStorage/Shared/Configs",
+            SharedCalcs = "@game/ReplicatedStorage/Shared/Libraries/Calculators",
             Client = "@game/StarterPlayer/StarterPlayerScripts/Client",
             ClientServices = "@game/ReplicatedStorage/Shared/ClientServices",
             Controllers = "@game/ReplicatedStorage/Shared/ClientServices/Controllers",

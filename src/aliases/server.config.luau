@@ -6,6 +6,7 @@ return {
             Client = "@game/StarterPlayer/StarterPlayerScripts/Client",
 
             SharedConfigs = "@game/ReplicatedStorage/Shared/Configs",
+            SharedCalcs = "@game/ReplicatedStorage/Shared/Libraries/Calculators",
 
             Packages = "@game/ReplicatedStorage/Packages",
             ServerPackages = "@game/ServerScriptService/ServerPackages",

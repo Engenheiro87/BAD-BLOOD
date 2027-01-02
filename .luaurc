@@ -5,6 +5,7 @@
         "Client":"./src/client",
 
         "SharedConfigs":"./src/shared/Configs",
+        "SharedCalcs":"./src/shared/Libraries/Calculators",
 
         "ClientServices":"./src/shared/ClientServices",
         "Controllers":"./src/shared/ClientServices/Controllers",

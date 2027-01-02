@@ -11,8 +11,9 @@ MOVES = {
     Block = 4;
 };
 DEFAULT_TIMES = {
+    shortCooldown = .25;
     cooldownTime = 1;
-    longerCooldown = 1;
+    longerCooldown = 2.5;
 }
 
 export type moveData = {
@@ -26,13 +27,14 @@ export type moveData = {
     hitboxOrientation:any;
     damageMultiplier:number?;
     walkSpeedDecrease:number?;
+    additionalPush:Vector3?;
     -- for blocking moves
     blockWindowDuration:number;
     resistance:number;
 }
 
 
-return {
+return table.freeze({
     HITBOX_ORIENTATIONS = HITBOX_ORIENTATIONS;
     MOVES = MOVES;
     
@@ -82,6 +84,7 @@ return {
             cooldownTime = DEFAULT_TIMES.cooldownTime;
             walkSpeedDecrease = .6;
             damageMultiplier = .8;
+            additionalPush = Vector3.new(0, .5, 0);
         };
 
         [MOVES.Block] = {
@@ -89,8 +92,8 @@ return {
             blockWindowDuration = 1.2; -- time a block lasts
             recoilTime = .2;
             resistance = .9;
-            cooldownTime = 2;
-            walkSpeedDecrease = .2;
+            cooldownTime = DEFAULT_TIMES.shortCooldown;
+            walkSpeedDecrease = .5;
         }
     }::{[any]:moveData}
-}
+});

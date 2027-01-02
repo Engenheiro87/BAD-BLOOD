@@ -13,6 +13,7 @@ local States = require("@Shared/Enums/States")
 local types = require("@Shared/Enums/types")
 local MoveLibrary = require("@Shared/Libraries/MoveLibrary")
 local InheritanceHandler = require("@Shared/Systems/InheritanceHandler")
+local CombatCalculator = require("@SharedCalcs/CombatCalculator")
 local Fighter = {};
 Fighter.__index = Fighter;
 InheritanceHandler.inheritMethods(Fighter, Fighter, {GameObject});
@@ -41,6 +42,7 @@ function Fighter.new(model, power, resistance) : Fighter_Instance
     self.player = nil;
     self.lastMoveId = nil;
     self.lastMoveTime = 0;
+    self.lastDamageReceived = 0;
     self.moveCooldowns = {};
     self.hitbox = nil;
     self.actionVersion = 0;
@@ -96,7 +98,7 @@ function Fighter.onStunned(self:Fighter_Instance, duration) : ()
         end;
 
          if humanoid then
-             humanoid.PlatformStand = false;
+            humanoid.PlatformStand = false;
          end;
 
         if self:getState()==FIGHTER_STATES.Stunned then
@@ -221,7 +223,11 @@ function Fighter.attack(self:Fighter_Instance, moveId:number) : number
     self:setState(FIGHTER_STATES.Attacking);
     local myActionVersion = self:bumpActionVersion();
     local moveStart = workspace:GetServerTimeNow();
-    local cooldownEndTime = moveStart+(moveData.cooldownTime or 0);
+    local cooldownEndTime = moveStart +
+        moveData.windUpTime+
+        moveData.damageWindowDuration+
+        moveData.recoilTime+
+        (moveData.cooldownTime or 0);
     
     CombatService.applyBalanceSpeed(
         self, 
@@ -256,6 +262,7 @@ function Fighter.attack(self:Fighter_Instance, moveId:number) : number
                     moveStart +
                     moveData.windUpTime +
                     moveData.damageWindowDuration/2;
+                moveId = moveId;
                 damage = self.power*(moveData.damageMultiplier or 1),
                 attacker = self,
             }
@@ -332,6 +339,19 @@ function Fighter.destroy(self:Fighter_Instance) : ()
     GameObject.destroy(self);
 end;
 
+function Fighter.onAttacked(self:Fighter_Instance) : ()
+    local lastDamageReceived = self.lastDamageReceived or 0;
+    local now = os.clock();
+    local delta = now-lastDamageReceived;
+    local stunTime = CombatCalculator.getStunTime(delta);
+
+    self.lastDamageReceived = now;
+
+    if stunTime>=.05 then
+        self:setState(FIGHTER_STATES.Stunned, stunTime);
+    end;
+end;
+
 function Fighter.take_damage(self:Fighter_Instance, damage)
     
     local currentState = self:getState();
@@ -339,9 +359,7 @@ function Fighter.take_damage(self:Fighter_Instance, damage)
         return 0;
     end;
 
-    if damage>=.15*self.health then
-    	self:setState(FIGHTER_STATES.Stunned, 1);
-    end;
+    self:onAttacked();
 
     return GameObject.take_damage(
         self, 
@@ -374,6 +392,7 @@ type Fighter_fields = {
     actionVersion:number;
     stunToken:number;
     lastHitLogId:string;
+    lastDamageReceived:number;
 };
 
 export type Fighter_Instance = Fighter_fields &

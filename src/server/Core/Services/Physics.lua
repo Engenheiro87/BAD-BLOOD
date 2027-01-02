@@ -72,4 +72,11 @@ function Physics.addModelToGroup(model:Model, groupName:string)
     end;
 end;
 
+function Physics.apply_part_impulse(part:BasePart, direction:Vector3, power:number?)
+	part:ApplyImpulse(
+		(direction * part.AssemblyMass)
+ 		*(power or 1)
+	);
+end;
+
 return Physics;

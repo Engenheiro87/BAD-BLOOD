@@ -3,6 +3,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local HitBox = require("@CombatApp/Classes/HitBox")
 local SafeZoneService = require("@CombatApp/Services/SafeZoneService")
 local ObjectRegistry = require("@CoreApp/Services/ObjectRegistry")
+local Physics = require("@CoreApp/Services/Physics")
 local CombatStoreAPI = require("@DataStoreApp/Models/CombatStoreAPI")
 local ReplicationService = require("@NetworkApp/Services/ReplicationService")
 local LoggingService = require("@Server/Logs/Services/LoggingService")
@@ -98,13 +99,33 @@ function CombatService.freezeFighter(fighter, frozen:boolean)
 end;
 
 function CombatService.onFighterHit(hitboxCallbackParams:HitBox.hitboxParams)
+    
+    -- constants
     local headshotDamage = Constraints.MULTIPLIERS.HEADSHOT_DAMAGE;
+
+    -- variables from hitbox
     local part = hitboxCallbackParams.part;
     local otherFighter = hitboxCallbackParams.object;
     local activateCallParams = hitboxCallbackParams.activateCallParams;
     local collisionCFrame = hitboxCallbackParams.roughCollisionCFrame;
+
+    -- variables evaluated here
     local otherRoot:BasePart? = otherFighter and otherFighter:get_root();
 
+    local moveId = activateCallParams.moveId;
+    local moveData:MoveLibrary.moveData? = moveId and MoveLibrary.MoveData[moveId];
+    local attacker = activateCallParams.attacker;
+    local attackerRoot = attacker and attacker:get_root();
+    local direction = attackerRoot and attackerRoot.CFrame.LookVector;
+
+    local criticalEnd = activateCallParams.criticalEnd;
+
+    -- pre initialized
+    local damageTaken;
+    local impactForce;
+    local freezeEnd;
+
+    -- validation
     if not otherFighter or 
         otherFighter:getImmortal() or 
         otherFighter:getState() == States.fighterStates.Stunned or
@@ -117,24 +138,24 @@ function CombatService.onFighterHit(hitboxCallbackParams:HitBox.hitboxParams)
         return;
     end;
 
-    local attacker = activateCallParams.attacker;
-    local attackerRoot = attacker:get_root();
-
-    local damageTaken = otherFighter:take_damage(
+    -- calls
+    damageTaken = otherFighter:take_damage(
         activateCallParams.damage*(part and part.Name == "Head" and headshotDamage or 1)
     );
-    local impactForce = damageTaken/attacker:getPower();
-    local criticalEnd = activateCallParams.criticalEnd;
-    local freezeEnd = CombatService.hitFreeze(
+    impactForce = damageTaken/attacker:getPower();
+    freezeEnd = CombatService.hitFreeze(
         attacker,
         otherFighter,
         {
             impactForce = impactForce;
         }
     );
-    local direction = attackerRoot.CFrame.LookVector;
     task.delay(freezeEnd - workspace:GetServerTimeNow(), function()
-	   otherRoot:ApplyImpulse(direction*300*impactForce);
+        Physics.apply_part_impulse(
+            otherRoot,
+            direction+(moveData and moveData.additionalPush or Vector3.zero),
+            impactForce*50
+        );
     end);
 
     LoggingService.logFighterHit(
